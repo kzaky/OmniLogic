@@ -9,6 +9,20 @@ import { RefusedError } from './errors';
  */
 export type Changes = 'all' | 'off-only' | 'none';
 
+/**
+ * How the last command ended. pending: on its way. accepted: taken, and the
+ * controller has not shown it yet. confirmed: the controller shows it.
+ * failed: refused, or there was no clear yes. not-kept: taken, but the
+ * controller went on showing something else.
+ */
+export interface LastChange {
+  /** The equipment it was for. */
+  id: number;
+  result: 'pending' | 'accepted' | 'confirmed' | 'failed' | 'not-kept';
+  /** When it got this result. */
+  at: number;
+}
+
 /** The owner's settings say no, so nothing was sent. */
 export class NotAllowedError extends RefusedError {}
 

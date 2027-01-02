@@ -80,6 +80,7 @@ Times are milliseconds since 1970 (UTC). Temperatures are in °F whatever
 | `service` | The controller is in service mode |
 | `offline` | `true` while Hayward marks the controller as offline. Left out otherwise. Only with the [Controller Offline Check](troubleshooting.md#controller-offline-check) turned on |
 | `allowChanges` | `false` when the plugin is set to view only |
+| `lastChange` | How the last command from Apple Home or a timer ended: `id` of the equipment, `at`, and `result`. `pending`: on its way. `accepted`: taken, and the controller has not shown it yet. `confirmed`: the controller shows it. `failed`: refused, or there was no clear yes. `not-kept`: taken, but the controller went on showing something else. Left out when there was none since the plugin started |
 | `closed` | `true` while the pool is marked as closed, so the plugin only turns things off. Left out otherwise |
 | `waters` | Each pool and spa. `tempF` is there only when it was measured. `tempFrom` says when, if the water isn't being measured now. `readyAt` is when it should reach what the heater is set to |
 | `items` | Each piece of equipment you haven't hidden. `on` is left out when it isn't known, which is never the same as off |
