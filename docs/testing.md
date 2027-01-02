@@ -112,6 +112,14 @@ changes. (#67)
 Until then the plugin acts on it only if you turn on
 [Controller Offline Check](troubleshooting.md#controller-offline-check), which is early and off by default.
 
+**Salt on an OmniHub with an AquaRite.** The same controller sends
+`avgSaltLevel="3200"` and always `instantSaltLevel="0"`, also with the cell
+running at 100%. Hayward's support confirmed that this setup only passes on the
+average. It has no unit that measures pH and ORP, and its status carries
+`<CSAD systemId="0" ph="" orp="" .../>`. Another owner without that unit
+[posted the same line](https://community.openhab.org/t/hayward-omnilogic-pool-automation-binding/104105?page=2),
+so ID 0 with empty readings is how a missing unit looks.
+
 **The settings page and the pool page** worked on the same account that day:
 **Find my pool** listed the heater, filter pump, chlorinator and water
 temperature, and the [pool page](pool-page.md#what-has-been-tried-on-a-real-pool)
