@@ -61,7 +61,7 @@ const Words = (() => {
 
   /** One sentence under the number. */
   function sentence(water, state) {
-    if (state.status === 'starting') return 'Waiting for your pool';
+    if (state.status === 'starting') return state.offline ? 'The controller is offline' : 'Waiting for your pool';
     if (!water) return '';
     if (water.tempF === undefined) return 'The water isn’t being measured';
     if (state.status === 'old') return `From ${time(water.tempFrom ?? state.seenAt)}`;
@@ -101,6 +101,9 @@ const Words = (() => {
     const from = state.seenAt ? `These are the last values, from ${time(state.seenAt)}. Things may have changed since.` : '';
     if (!isReachable) {
       return ['Can’t reach Homebridge', `${from} Check that you are on your home network and that Homebridge is running.`.trim()];
+    }
+    if (state.offline) {
+      return ['Your pool controller is offline', `Hayward can’t reach it. Check its power and network. ${from}`.trim()];
     }
     if (state.status === 'old') return ['No recent answer from your pool', `${from} The page keeps trying.`];
     if (state.status === 'starting') return null;
