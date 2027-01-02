@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2027-01-02
+
+Nothing changes after you update unless you turn a new setting on. The pool page gains the salt level by itself.
+
 ### Added
 
 - **Status feed, off by default.** For a dashboard or script on the same
@@ -14,7 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `http://127.0.0.1:8587/state`. It only shows, needs no passcode, can't be
   opened from another device, and asks Hayward for nothing. See
   [Status feed](docs/status-feed.md). Tested with a simulated controller.
-
 - **The pool page shows the salt level,** beside the chlorinator, as the
   controller averages it. On one real controller it read 3,200 ppm. (#90)
 - **The pool page shows pH and ORP** on pools with a unit that measures them.
