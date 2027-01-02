@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The pool page shows the salt level,** beside the chlorinator, as the
+  controller averages it. On one real controller it read 3,200 ppm. (#90)
+- **The pool page shows pH and ORP** on pools with a unit that measures them.
+  Tested with a simulated controller only. No owner with such a unit has
+  confirmed the readings yet. (#90)
+- Nothing is added to Apple Home, which has no tile for these.
+
 ## [1.4.2] - 2027-01-01
 
 The plugin works the same as in 1.4.1, so there is nothing to change after you update.

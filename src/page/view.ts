@@ -31,6 +31,10 @@ export interface PageItem {
   color?: [hue: number, saturation: number];
   /** When the plugin turns it off. */
   offAt?: number;
+  /** Chlorinators: salt in parts per million, as the controller averages it. */
+  saltPpm?: number;
+  /** Chlorinators: salt as the cell measures it now. Missing while it isn't measuring. */
+  saltNowPpm?: number;
 }
 
 export interface PageWater {
@@ -42,6 +46,10 @@ export interface PageWater {
   tempFrom?: number;
   /** When it should reach what the heater is set to, judged by how fast it warms. */
   readyAt?: number;
+  /** Only with a unit that measures them. No owner has confirmed these yet. */
+  ph?: number;
+  /** In millivolts. */
+  orpMv?: number;
 }
 
 export interface PageState {
@@ -195,7 +203,7 @@ export class PageView {
   }
 
   private water(bow: BodyOfWater, snap: TelemetrySnapshot, source: PageSource, now?: number): PageWater {
-    const water = { id: bow.systemId, name: bow.name, isSpa: bow.type === 'BOW_SPA' };
+    const water = { id: bow.systemId, name: bow.name, isSpa: bow.type === 'BOW_SPA', ...chemistryOf(bow, snap) };
     const tempF = measuredF(snap.byId.get(bow.systemId));
     if (tempF !== undefined) {
       const readyAt = now === undefined ? undefined : this.readyAt(bow, tempF, snap, now, source);
@@ -212,6 +220,38 @@ export class PageView {
  */
 const measuredF = (node: any): number | undefined =>
   num(node?.['@_flow']) === 0 ? undefined : inRange(node?.['@_waterTemp'], 1, 140);
+
+/** More salt than seawater is not a reading, and neither is none at all. */
+const ppm = (value: unknown): number | undefined => {
+  const n = inRange(value, 1, 20_000);
+  return n === undefined ? undefined : Math.round(n);
+};
+
+/** An average of 0 means the controller has none yet, and 0 now that the cell isn't measuring. */
+function saltOf(node: any): Partial<PageItem> {
+  const salt: Partial<PageItem> = {};
+  const average = ppm(node?.['@_avgSaltLevel']);
+  const now = ppm(node?.['@_instantSaltLevel']);
+  if (average !== undefined) salt.saltPpm = average;
+  if (now !== undefined) salt.saltNowPpm = now;
+  return salt;
+}
+
+/**
+ * A unit that isn't there reports nothing, or 0, or -1. None of those is a
+ * reading, and neither is a pH outside the scale.
+ */
+function chemistryOf(bow: BodyOfWater, snap: TelemetrySnapshot): Pick<PageWater, 'ph' | 'orpMv'> {
+  const out: Pick<PageWater, 'ph' | 'orpMv'> = {};
+  for (const id of bow.chemistryIds ?? []) {
+    const node = id > 0 ? snap.byId.get(id) : undefined;
+    const ph = num(node?.['@_ph']);
+    const orp = inRange(node?.['@_orp'], 1, 2000);
+    if (out.ph === undefined && ph !== undefined && ph > 0 && ph <= 14) out.ph = Math.round(ph * 10) / 10;
+    if (out.orpMv === undefined && orp !== undefined) out.orpMv = Math.round(orp);
+  }
+  return out;
+}
 
 function itemsOf(bow: BodyOfWater, snap: TelemetrySnapshot, source: PageSource): PageItem[] {
   const item = (kind: PageItem['kind'], e: EquipmentRef, more: Partial<PageItem>, fallback: string): PageItem => {
@@ -244,7 +284,7 @@ function itemsOf(bow: BodyOfWater, snap: TelemetrySnapshot, source: PageSource):
     }, 'Heater')),
     ...bow.lights.map((l) => item('light', l, lightState(l, node(l)), 'Light')),
     ...[...bow.filters, ...bow.pumps].map(pump),
-    ...bow.chlorinators.map((c) => item('chlorinator', c, {}, 'Chlorinator')),
+    ...bow.chlorinators.map((c) => item('chlorinator', c, saltOf(node(c)), 'Chlorinator')),
     ...bow.relays.map((r) => item('relay', r, {}, 'Relay')),
   ];
 }

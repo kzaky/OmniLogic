@@ -167,6 +167,8 @@ export interface BodyOfWater {
   lights: LightRef[];
   chlorinators: EquipmentRef[];
   relays: EquipmentRef[];
+  /** Units that measure pH and ORP in this water. */
+  chemistryIds?: number[];
   /** Water can spill from the spa into the pool. */
   spillover?: boolean;
 }
@@ -238,6 +240,8 @@ export function buildTopology(
     lights: collectLights(bow),
     chlorinators: collectEquipment(bow, ['Chlorinator'], (n) => typeOf(n, 'Cell-Type')),
     relays: collectEquipment(bow, ['Relay'], functionOf),
+    // Without an ID of its own it can't be told from the controller, which is 0.
+    chemistryIds: [bow?.CSAD ?? []].flat().map((n: any) => Number(n?.['System-Id'])).filter((id) => id > 0),
     spillover: /^(yes|true|1)$/i.test(String(bow?.['Supports-Spillover'] ?? '')),
   }));
 
