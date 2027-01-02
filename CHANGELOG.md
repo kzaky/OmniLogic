@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **View-only mode.** Turn off Allow Changes and the plugin shows your pool and
+  sends no commands at all.
+- **Pool Closed for the Season.** While it is on, the plugin only turns things
+  off, so a stray tap or automation can't start a pump on a winterized pool.
+- Both are checked where commands leave the plugin, over Hayward's cloud and
+  your home network. A refused tile goes back to what the pool really does, and
+  the log says why. The status feed carries `allowChanges` and `closed`. Nothing
+  changes unless you use them. Tested with a simulated controller. See
+  [Troubleshooting](docs/troubleshooting.md#view-only-and-a-closed-pool).
+
 ## [1.5.1] - 2027-01-02
 
 ### Added

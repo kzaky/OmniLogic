@@ -91,7 +91,7 @@ describe('the status feed', () => {
       assert.ok(!text.includes(secret), secret);
     }
     assert.deepEqual(Object.keys((await ask()).json).sort(),
-      ['airF', 'atHome', 'items', 'now', 'pool', 'seenAt', 'service', 'status', 'units', 'version', 'waters'].sort());
+      ['airF', 'allowChanges', 'atHome', 'items', 'now', 'pool', 'seenAt', 'service', 'status', 'units', 'version', 'waters'].sort());
   });
 
   it('asks Hayward for nothing, however often it is read', async () => {

@@ -44,6 +44,7 @@ import { SpilloverAccessory } from './accessories/spillover-accessory';
 import { SwitchAccessory } from './accessories/switch-accessory';
 import { TemperatureSensorAccessory } from './accessories/temperature-sensor-accessory';
 import { BaseAccessory } from './accessories/base-accessory';
+import { changesOf, type Changes } from './changes';
 import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError } from './errors';
 import { OFF_TIMER_CHECK_MS } from './accessories/off-timer';
 import { F_MAX, F_MIN, fireReason, isServiced, usableRange } from './safety';
@@ -82,6 +83,8 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   private readonly handlers = new Map<string, BaseAccessory>();
 
   public readonly api: PoolApi;
+  /** What the owner lets the plugin send. */
+  public readonly changes: Changes;
   /** Null without a controller address, and then nothing local is loaded. */
   public readonly network: HomeNetwork | null = null;
   /** Null unless the owner chose a theme, and then none of its code is loaded. */
@@ -146,6 +149,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
     }
     this.account = accountMark(String(config?.username ?? ''));
 
+    this.changes = changesOf(config ?? {});
     if (!config?.username || !config?.password) {
       this.realLog.error(
         'OmniLogic: enter your OmniLogic email and password in the plugin settings, then restart Homebridge. Nothing works until then.',
@@ -163,8 +167,12 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       tokenStore,
     );
     cloud.watchOffline = config.offlineCheck === true;
+    cloud.changes = this.changes;
     this.themeTiles = this.openThemes();
     this.network = this.openHomeNetwork(cloud);
+    this.network?.limitChanges(this.changes);
+    if (this.changes === 'none') this.log.info('OmniLogic: view only. The plugin shows your pool and sends no commands.');
+    if (this.changes === 'off-only') this.log.info('OmniLogic: the pool is marked as closed. The plugin only turns things off.');
     this.api = this.network ?? cloud;
 
     hbApi.on('didFinishLaunching', () => {
@@ -310,6 +318,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       isCurrent: this.isCurrent(this.latestTelemetry?.timestamp),
       atHome: !!this.latestTelemetry?.fromHome,
       offline: this.isControllerOffline,
+      changes: this.changes,
       units: this.config.temperatureUnits === 'C' ? 'C' : 'F',
       hiddenIds: this.hiddenIds,
       notFireIds: this.notFireIds,

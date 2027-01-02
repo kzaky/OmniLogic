@@ -6,6 +6,7 @@ import { OmniLogicPlatform } from '../platform';
 import { AccessoryContext } from '../types';
 import { TelemetrySnapshot } from '../omnilogic-api';
 import { OptimisticValue } from './optimistic-value';
+import { NotAllowedError } from '../changes';
 import { RefusedError } from '../errors';
 import { OffTimer, TimerHost } from './off-timer';
 import { COMMAND_TIMEOUT_MS, Deadline, deadlineIn } from '../settings';
@@ -365,9 +366,15 @@ export abstract class BaseAccessory {
       await target.set(value, send);
     } catch (err: any) {
       this.wasRefused = err instanceof RefusedError;
-      const level = this.offTimer.isRetrying ? 'debug' : 'error';
-      this.platform.log[level](`${label} failed:`, err.message);
+      const isOwnersNo = err instanceof NotAllowedError;
+      const level = this.offTimer.isRetrying ? 'debug' : isOwnersNo ? 'warn' : 'error';
+      this.platform.log[level](isOwnersNo ? `${label}: not changed.` : `${label} failed:`, err.message);
       this.publish();
+      if (isOwnersNo) {
+        // The tile goes back to what is true, without looking broken.
+        const { HapStatusError, HAPStatus } = this.platform.hbApi.hap;
+        throw new HapStatusError(HAPStatus.NOT_ALLOWED_IN_CURRENT_STATE);
+      }
       throw this.noResponse();
     } finally {
       this.requestPostSetRefresh();

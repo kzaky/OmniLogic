@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Khaled Zaky
 
+import type { Changes } from '../changes';
 import { colorOf, showsForLight } from '../light-shows';
 import type { TelemetrySnapshot } from '../omnilogic-api';
 import { fireReason, isServiced } from '../safety';
@@ -62,6 +63,10 @@ export interface PageState {
   service: boolean;
   /** Hayward marks the controller as offline. Left out otherwise, and without the Controller Offline Check. */
   offline?: true;
+  /** False when the plugin is set to view only. Left out by older versions. */
+  allowChanges?: boolean;
+  /** The owner marked the pool as closed, so the plugin only turns things off. */
+  closed?: true;
   units: 'F' | 'C';
   pool?: string;
   airF?: number;
@@ -75,6 +80,7 @@ export interface PageSource {
   isCurrent: boolean;
   atHome: boolean;
   offline?: boolean;
+  changes?: Changes;
   units: 'F' | 'C';
   hiddenIds: ReadonlySet<number>;
   notFireIds: ReadonlySet<number>;
@@ -186,6 +192,8 @@ export class PageView {
       atHome: source.atHome,
       service: isServiced(snap),
       ...(source.offline ? { offline: true as const } : {}),
+      ...(source.changes ? { allowChanges: source.changes !== 'none' } : {}),
+      ...(source.changes === 'off-only' ? { closed: true as const } : {}),
       units: source.units,
       waters: [],
       items: [],

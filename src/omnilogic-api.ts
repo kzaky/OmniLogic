@@ -24,6 +24,7 @@ import {
   namedChildren,
   parseXml,
 } from './xml-utils';
+import { checkAllowed, type Changes } from './changes';
 import {
   ControllerOfflineError,
   HaywardError,
@@ -89,6 +90,8 @@ export class OmniLogicApi {
   private offlineMeansNothing = false;
   /** Off unless the owner turns it on: the mark is known from one controller only. */
   watchOffline = false;
+  /** What the owner lets the plugin send. Checked before every command. */
+  changes: Changes = 'all';
   private siteId: number | null = null;
   /** The last few outcomes, for the support report. */
   readonly recent: string[] = [];
@@ -241,7 +244,7 @@ export class OmniLogicApi {
       { name: 'HeaterID', dataType: 'int', value: heaterId },
       { name: 'Version', dataType: 'String', value: '0' },
       { name: 'Enabled', dataType: 'bool', value: enabled },
-    ], deadline);
+    ], deadline, !enabled);
   }
 
   async setHeaterSetpoint(
@@ -257,7 +260,7 @@ export class OmniLogicApi {
       { name: 'HeaterID', dataType: 'int', value: heaterId },
       { name: 'Version', dataType: 'String', value: '0' },
       { name: 'Temp', dataType: 'int', value: Math.round(temperature) },
-    ], deadline);
+    ], deadline, false);
   }
 
   async setEquipmentState(
@@ -273,7 +276,7 @@ export class OmniLogicApi {
       { name: 'EquipmentID', dataType: 'int', value: equipmentId },
       { name: 'IsOn', dataType: 'int', value },
       ...NO_SCHEDULE,
-    ], deadline);
+    ], deadline, value === 0);
   }
 
   /** Let water spill from the spa into the pool at this pump speed; 0 stops it. */
@@ -289,7 +292,7 @@ export class OmniLogicApi {
       { name: 'PoolID', dataType: 'int', value: bowId },
       { name: 'Speed', dataType: 'int', value: speed },
       ...NO_SCHEDULE,
-    ], deadline);
+    ], deadline, speed === 0);
   }
 
   /**
@@ -323,6 +326,7 @@ export class OmniLogicApi {
         ...NO_SCHEDULE,
       ],
       deadline,
+      false,
     );
   }
 
@@ -332,7 +336,9 @@ export class OmniLogicApi {
     name: string,
     params: RequestParameter[],
     deadline: Deadline,
+    isOff: boolean,
   ): Promise<void> {
+    checkAllowed(this.changes, isOff);
     const xml = await this.call(name, () => params, deadline, true);
     const parameters = extractParameters(xml);
     const status = firstNumber(parameters, 'Status');

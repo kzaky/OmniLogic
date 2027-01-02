@@ -139,6 +139,8 @@ under **All settings**, or in `config.json` under the platform `OmniLogicPool`.
 | `heaterAlertHours` | none | Add a Heater Left On sensor that opens after this many hours, 1 to 168 |
 | `showOfflineAlert` | `false` | Add the Pool Offline sensor |
 | `offlineCheck` | `false` | Early. Show No Response while Hayward marks your controller as offline. See [Troubleshooting](docs/troubleshooting.md#controller-offline-check) |
+| `allowChanges` | `true` | Turn off to make the plugin view-only: it shows the pool and sends no commands. See [Troubleshooting](docs/troubleshooting.md#view-only-and-a-closed-pool) |
+| `poolClosed` | `false` | For a winterized pool: the plugin only turns things off. See [Troubleshooting](docs/troubleshooting.md#view-only-and-a-closed-pool) |
 | `offTimers` | `[]` | Turn equipment off after a while, such as `[{"equipmentId": 5, "minutes": 60}]` |
 | `showFireFeatures` | `false` | Show fire pits and similar, off only |
 | `notFireEquipmentIds` | `[]` | Equipment that only sounds like a fire feature |

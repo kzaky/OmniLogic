@@ -107,3 +107,29 @@ there, the controller isn't offline, and the plugin says so once and uses them.
 
 Turn it off if your tiles show No Response while Hayward's app shows your pool
 as online, and [tell us](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/testing.md).
+
+## View only, and a closed pool
+
+Two settings limit what the plugin may send. Both are off unless you turn them on,
+and both take effect after a restart.
+
+| Setting | What the plugin sends | Use it when |
+| --- | --- | --- |
+| **Allow Changes** turned off | Nothing. It only reads | You want to watch the pool in Apple Home and leave control to the Hayward app or the panel |
+| **Pool Closed for the Season** turned on | Only "off" | The pool is winterized, and no tap, scene or automation should start a pump or heater |
+
+What you see in Apple Home: a tile you tap goes back to what the pool really
+does, and the log says why in one line, such as
+`Filter Pump: not changed. The pool is marked as closed in the plugin settings, so the plugin only turns things off.`
+
+With a closed pool the plugin refuses to turn anything on, to start a theme,
+to pick a light show and to change the heater's temperature. It still turns
+anything off, and timers that turn things off still run.
+
+In view-only, timers that turn things off don't run, because the plugin sends
+nothing at all.
+
+The check sits where commands leave the plugin, for Hayward's cloud and for
+your home network alike, so no tile or automation gets around it. It was tested
+with a simulated controller. It has not been tried on a real pool yet.
+
