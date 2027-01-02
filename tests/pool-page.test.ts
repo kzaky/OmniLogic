@@ -745,6 +745,11 @@ describe('the words on the pool page', () => {
     assert.match(Words.note(live({ service: true, atHome: true }), true)[0], /working on it/);
     assert.match(Words.note(live({ atHome: true }), true)[0], /Hayward/);
     assert.equal(Words.note(live(), true), null);
+    assert.deepEqual([...Words.note({ status: 'starting', offline: true }, true)],
+      ['Your pool controller is offline', 'Hayward can’t reach it. Check its power and network.']);
+    assert.match(Words.note(live({ status: 'old', offline: true }), true)[1], /Check its power and network\. These are the last values/);
+    assert.equal(Words.water(undefined, { status: 'starting', offline: true }), 'The controller is offline');
+    assert.equal(Words.water(undefined, { status: 'starting' }), 'Waiting for your pool');
   });
 
   it('shows a fire, a pump and a timer in few words', () => {

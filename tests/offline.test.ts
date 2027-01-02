@@ -1,6 +1,7 @@
 import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTROLLER } from '../src/settings';
+import { PageView } from '../src/page/view';
 import { FakeController } from './fake-controller';
 import {
   cloud, discover, hb, idle, launch, logged, platform, poll, read, restart, use, write,
@@ -172,6 +173,46 @@ describe('a controller that Hayward shows as offline', () => {
     }
     assert.equal(await read('Pool Offline', 'ContactSensor', 'ContactSensorState'), 1);
   });
+  it('tells the pool page and the status feed, and stops when it is back', async () => {
+    withClock();
+    use({ offlineCheck: true });
+    await discover();
+    await checks(1);
+    const state = () => (platform as any).stateOf(PageView)();
+    assert.ok(!('offline' in state()));
+    offline();
+    await checks(6);
+    assert.equal(state().offline, true);
+    assert.equal(state().status, 'old');
+    restart({ offlineCheck: true });
+    await discover();
+    await checks(2);
+    assert.equal(state().offline, true);
+    assert.equal(state().status, 'starting');
+    assert.deepEqual(state().waters, []);
+    online();
+    await checks(1);
+    assert.ok(!('offline' in state()));
+    assert.equal(state().status, 'live');
+  });
+
+  it('says nothing about offline for any other failure, or with the check off', async () => {
+    withClock();
+    use({ offlineCheck: true });
+    await discover();
+    await checks(1);
+    cloud.telemetryDown = true;
+    await checks(6);
+    const state = () => (platform as any).stateOf(PageView)();
+    assert.ok(!('offline' in state()));
+    cloud.telemetryDown = false;
+    use({});
+    await discover();
+    offline();
+    await checks(6);
+    assert.ok(!('offline' in state()));
+    assert.equal(state().status, 'live');
+  });
 });
 
 describe('with the controller on the home network', () => {
@@ -204,4 +245,5 @@ describe('with the controller on the home network', () => {
     await pass(6 * MIN);
     assert.equal((platform.network as any).route, 'cloud');
   });
+
 });

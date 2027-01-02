@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The pool page and the status feed say when the controller is offline.** With
+  the Controller Offline Check on, the page shows "Your pool controller is
+  offline" in place of waiting without a reason, and the feed carries
+  `offline: true`. Seen on one real controller that is off for the winter.
+
 ## [1.5.0] - 2027-01-02
 
 Nothing changes after you update unless you turn a new setting on. The pool page gains the salt level by itself.

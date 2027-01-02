@@ -60,6 +60,8 @@ export interface PageState {
   /** Read from the controller at home, because Hayward can't be reached. */
   atHome: boolean;
   service: boolean;
+  /** Hayward marks the controller as offline. Left out otherwise, and without the Controller Offline Check. */
+  offline?: true;
   units: 'F' | 'C';
   pool?: string;
   airF?: number;
@@ -72,6 +74,7 @@ export interface PageSource {
   snap: TelemetrySnapshot | null;
   isCurrent: boolean;
   atHome: boolean;
+  offline?: boolean;
   units: 'F' | 'C';
   hiddenIds: ReadonlySet<number>;
   notFireIds: ReadonlySet<number>;
@@ -182,6 +185,7 @@ export class PageView {
       now,
       atHome: source.atHome,
       service: isServiced(snap),
+      ...(source.offline ? { offline: true as const } : {}),
       units: source.units,
       waters: [],
       items: [],

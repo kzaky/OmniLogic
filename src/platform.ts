@@ -44,7 +44,7 @@ import { SpilloverAccessory } from './accessories/spillover-accessory';
 import { SwitchAccessory } from './accessories/switch-accessory';
 import { TemperatureSensorAccessory } from './accessories/temperature-sensor-accessory';
 import { BaseAccessory } from './accessories/base-accessory';
-import { BreakError, HaywardError, RefusedError, SignInError } from './errors';
+import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError } from './errors';
 import { OFF_TIMER_CHECK_MS } from './accessories/off-timer';
 import { F_MAX, F_MIN, fireReason, isServiced, usableRange } from './safety';
 import { spilloverPump } from './spillover';
@@ -97,6 +97,8 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   /** Null unless the owner turned the pool page on. */
   public page: PageServer | null = null;
   private pageView: PageView | null = null;
+  /** Hayward marks the controller as offline. Only known with the Controller Offline Check on. */
+  private isControllerOffline = false;
   private feed: StatusFeed | null = null;
 
   private pollTimer: NodeJS.Timeout | null = null;
@@ -307,6 +309,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       snap: this.latestTelemetry,
       isCurrent: this.isCurrent(this.latestTelemetry?.timestamp),
       atHome: !!this.latestTelemetry?.fromHome,
+      offline: this.isControllerOffline,
       units: this.config.temperatureUnits === 'C' ? 'C' : 'F',
       hiddenIds: this.hiddenIds,
       notFireIds: this.notFireIds,
@@ -570,6 +573,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       // Say it once per outage, not on every poll.
       const isNew = !this.telemetryFailing;
       this.statusProblem = problemOf(err);
+      this.isControllerOffline = err instanceof ControllerOfflineError;
       if ((isNew || this.isReportOld) && !this.shuttingDown) this.makeReport();
       if (isNew) {
         this.telemetryFailing = true;
@@ -584,6 +588,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
     this.pollNotBefore = 0;
     const isBack = this.telemetryFailing;
     this.statusProblem = undefined;
+    this.isControllerOffline = false;
     if (isBack) {
       this.telemetryFailing = false;
       this.log.info('OmniLogic: pool status is up to date again.');
