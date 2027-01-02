@@ -1,10 +1,10 @@
-import { afterEach, describe, it } from 'node:test';
+import { afterEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { changesOf, checkAllowed, CLOSED, NotAllowedError, VIEW_ONLY } from '../src/changes';
 import { LocalController } from '../src/local/controller';
 import { PageView } from '../src/page/view';
-import { cloud, discover, hb, launch, logged, platform, poll, read, use, write } from './harness';
+import { cloud, hb, idle, launch, logged, platform, poll, read, restart, use, write } from './harness';
 
 // The whole plugin with a fake cloud. Nothing here may reach it unless allowed.
 
@@ -81,12 +81,26 @@ describe('view only', () => {
     assert.equal(state().status, 'live');
   });
 
-  it('runs no timers that turn things off', async () => {
-    cloud.state.filterSpeed = 100;
-    await open({ allowChanges: false, offTimers: [{ equipmentId: 3, minutes: 1 }] });
-    await discover();
-    await poll();
+  it('runs no timers that turn things off, even one started before', async () => {
+    const offTimers = [{ equipmentId: 2, minutes: 1 }];
+    await open({ offTimers });
+    await pump(true);
+    const wait = async () => {
+      for (let i = 0; i < 6; i++) {
+        mock.timers.tick(30_000);
+        await idle(40);
+      }
+    };
+    restart({ allowChanges: false, offTimers });
+    await launch();
+    cloud.sent = [];
+    await wait();
     assert.deepEqual(sent(), []);
+    // The same timer does run once changes are allowed, so the silence above means something.
+    restart({ offTimers });
+    await launch();
+    await wait();
+    assert.deepEqual(sent(), ['SetUIEquipmentCmd 0']);
   });
 });
 
@@ -155,5 +169,53 @@ describe('over the home network', () => {
     }
     // "Off" gets past the owner's rule, and only then reaches for the link.
     await assert.rejects(() => c.setEquipmentState(1, 3, 0, deadline), /the link was used/);
+  });
+});
+
+describe('how the last command ended', () => {
+  const last = () => state().lastChange;
+
+  it('is left out before the first one', async () => {
+    await open({});
+    assert.ok(!('lastChange' in state()));
+  });
+
+  it('is accepted, then confirmed when the controller shows it', async () => {
+    await open({});
+    await pump(true);
+    assert.equal(last().result, 'accepted');
+    assert.equal(last().id, 2);
+    // The simulated controller only does what the test says.
+    cloud.state.filterSpeed = 100;
+    await poll();
+    assert.equal(last().result, 'confirmed');
+  });
+
+  it('is not kept when the controller goes on showing something else', async () => {
+    await open({});
+    await pump(true);
+    await poll();
+    assert.equal(last().result, 'accepted');
+    mock.timers.setTime(Date.now() + 31_000);
+    await poll();
+    assert.equal(last().result, 'not-kept');
+  });
+
+  it('is failed when it is refused, by the owner too', async () => {
+    await open({ poolClosed: true });
+    await refused(() => pump(true));
+    assert.equal(last().result, 'failed');
+  });
+
+  it('never lets an older command overwrite a newer one', async () => {
+    await open({});
+    const first = platform.startChange(3);
+    const second = platform.startChange(4);
+    assert.equal(last().result, 'pending');
+    first('failed');
+    assert.deepEqual([last().id, last().result], [4, 'pending']);
+    second('accepted');
+    second('confirmed');
+    assert.deepEqual([last().id, last().result], [4, 'confirmed']);
   });
 });

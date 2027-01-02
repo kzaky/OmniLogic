@@ -362,9 +362,12 @@ export abstract class BaseAccessory {
     value: T,
     send: () => Promise<void>,
   ): Promise<void> {
+    const note = this.platform.startChange(this.ctx.equipmentId);
     try {
-      await target.set(value, send);
+      await target.set(value, send, (kept) => note(kept ? 'confirmed' : 'not-kept'));
+      note('accepted');
     } catch (err: any) {
+      note('failed');
       this.wasRefused = err instanceof RefusedError;
       const isOwnersNo = err instanceof NotAllowedError;
       const level = this.offTimer.isRetrying ? 'debug' : isOwnersNo ? 'warn' : 'error';

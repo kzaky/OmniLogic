@@ -14,7 +14,7 @@ export const HOLD_MS = 30_000;
  */
 export class OptimisticValue<T> {
   private reported: T;
-  private pending: { value: T; until: number } | null = null;
+  private pending: { value: T; until: number; ended?: (kept: boolean) => void } | null = null;
   /** Whether the controller has ever reported it; if not, it's a guess. */
   known = false;
 
@@ -43,13 +43,18 @@ export class OptimisticValue<T> {
     if (!this.pending || this.pending.until === Infinity) return false;
     const agrees = value === this.pending.value;
     if (!agrees && Date.now() < this.pending.until) return false;
+    const { ended } = this.pending;
     this.pending = null;
+    ended?.(agrees);
     return !agrees;
   }
 
-  /** Apply `value` now, run the SET, and fall back to telemetry if it fails. */
-  async set(value: T, send: () => Promise<void>): Promise<void> {
-    const attempt = { value, until: Infinity };
+  /**
+   * Apply `value` now, run the SET, and fall back to telemetry if it fails.
+   * `ended` hears once whether the controller kept an accepted change.
+   */
+  async set(value: T, send: () => Promise<void>, ended?: (kept: boolean) => void): Promise<void> {
+    const attempt = { value, until: Infinity, ended };
     this.pending = attempt;
     try {
       await send();

@@ -44,7 +44,7 @@ import { SpilloverAccessory } from './accessories/spillover-accessory';
 import { SwitchAccessory } from './accessories/switch-accessory';
 import { TemperatureSensorAccessory } from './accessories/temperature-sensor-accessory';
 import { BaseAccessory } from './accessories/base-accessory';
-import { changesOf, type Changes } from './changes';
+import { changesOf, type Changes, type LastChange } from './changes';
 import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError } from './errors';
 import { OFF_TIMER_CHECK_MS } from './accessories/off-timer';
 import { F_MAX, F_MIN, fireReason, isServiced, usableRange } from './safety';
@@ -85,6 +85,18 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   public readonly api: PoolApi;
   /** What the owner lets the plugin send. */
   public readonly changes: Changes;
+  private lastChange?: LastChange;
+
+  /** Call at the start of a command, and the answer with how it ended. An older command never overwrites a newer one. */
+  startChange(id: number): (result: LastChange['result']) => void {
+    let mine: LastChange = { id, result: 'pending', at: Date.now() };
+    this.lastChange = mine;
+    return (result) => {
+      if (this.lastChange !== mine) return;
+      mine = { id, result, at: Date.now() };
+      this.lastChange = mine;
+    };
+  }
   /** Null without a controller address, and then nothing local is loaded. */
   public readonly network: HomeNetwork | null = null;
   /** Null unless the owner chose a theme, and then none of its code is loaded. */
@@ -319,6 +331,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       atHome: !!this.latestTelemetry?.fromHome,
       offline: this.isControllerOffline,
       changes: this.changes,
+      lastChange: this.lastChange,
       units: this.config.temperatureUnits === 'C' ? 'C' : 'F',
       hiddenIds: this.hiddenIds,
       notFireIds: this.notFireIds,

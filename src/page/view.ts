@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Khaled Zaky
 
-import type { Changes } from '../changes';
+import type { Changes, LastChange } from '../changes';
 import { colorOf, showsForLight } from '../light-shows';
 import type { TelemetrySnapshot } from '../omnilogic-api';
 import { fireReason, isServiced } from '../safety';
@@ -67,6 +67,8 @@ export interface PageState {
   allowChanges?: boolean;
   /** The owner marked the pool as closed, so the plugin only turns things off. */
   closed?: true;
+  /** How the last command ended. Left out when there was none since the plugin started. */
+  lastChange?: LastChange;
   units: 'F' | 'C';
   pool?: string;
   airF?: number;
@@ -81,6 +83,7 @@ export interface PageSource {
   atHome: boolean;
   offline?: boolean;
   changes?: Changes;
+  lastChange?: LastChange;
   units: 'F' | 'C';
   hiddenIds: ReadonlySet<number>;
   notFireIds: ReadonlySet<number>;
@@ -194,6 +197,7 @@ export class PageView {
       ...(source.offline ? { offline: true as const } : {}),
       ...(source.changes ? { allowChanges: source.changes !== 'none' } : {}),
       ...(source.changes === 'off-only' ? { closed: true as const } : {}),
+      ...(source.lastChange && !source.hiddenIds.has(source.lastChange.id) ? { lastChange: source.lastChange } : {}),
       units: source.units,
       waters: [],
       items: [],
