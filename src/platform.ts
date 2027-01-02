@@ -12,6 +12,7 @@ import {
 
 import {
   CONTROLLER,
+  DEFAULT_FEED_PORT,
   DEFAULT_PAGE_PORT,
   DEFAULT_POLL_SECONDS,
   MAX_POLL_SECONDS,
@@ -28,7 +29,8 @@ import {
 } from './omnilogic-api';
 import type { HomeNetwork } from './local/home-network';
 import type { PageServer } from './page/server';
-import type { PageView } from './page/view';
+import type { StatusFeed } from './page/feed';
+import type { PageState, PageView } from './page/view';
 import type { ThemeTiles } from './theme-tiles';
 import { ADDRESS_HINT, NotHereError, PoolApi, isAddress, readAddress } from './pool-api';
 import { AccessoryContext, OmniLogicPlatformConfig, ReportedFacts } from './types';
@@ -95,6 +97,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   /** Null unless the owner turned the pool page on. */
   public page: PageServer | null = null;
   private pageView: PageView | null = null;
+  private feed: StatusFeed | null = null;
 
   private pollTimer: NodeJS.Timeout | null = null;
   private refreshTimer: NodeJS.Timeout | null = null;
@@ -167,6 +170,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       this.syncThemes();
       this.discoverWithBackoff();
       void this.openPage();
+      void this.openFeed();
       // Its own clock: "off" can work while the pool status doesn't.
       this.offTimerCheck = setInterval(() => {
         this.checkOffTimers();
@@ -178,6 +182,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       this.shuttingDown = true;
       this.api.stop();
       this.page?.stop();
+      this.feed?.stop();
       if (this.pollTimer) clearInterval(this.pollTimer);
       if (this.offTimerCheck) clearInterval(this.offTimerCheck);
       if (this.refreshTimer) clearTimeout(this.refreshTimer);
@@ -272,33 +277,63 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       // Loaded only here, so nobody without the page runs any of it.
       const [{ PageServer }, { PageView }] = await Promise.all([import('./page/server'), import('./page/view')]);
       if (this.shuttingDown) return;
-      const view = (this.pageView = new PageView(this.pollSeconds * 1000));
-      if (this.latestTelemetry) view.note(this.latestTelemetry);
-      const own = () => this.accessories
-        .map((a) => a.context)
-        .filter((c) => this.isOwn(c) && c.mspSystemId === this.mspSystemId && !SENSORS.has(c.kind));
       this.page = new PageServer({
         port,
         passcode,
         folder: this.hbApi.user.persistPath(),
         log: this.log,
-        state: () => view.read({
-          topology: this.topology,
-          snap: this.latestTelemetry,
-          isCurrent: this.isCurrent(this.latestTelemetry?.timestamp),
-          atHome: !!this.latestTelemetry?.fromHome,
-          units: this.config.temperatureUnits === 'C' ? 'C' : 'F',
-          hiddenIds: this.hiddenIds,
-          notFireIds: this.notFireIds,
-          offAt: new Map(
-            own().flatMap((c) => (c.offAt === undefined ? [] : [[c.equipmentId, c.offAt] as const])),
-          ),
-          fireIds: new Set(own().filter((c) => c.fire).map((c) => c.equipmentId)),
-        }),
+        state: this.stateOf(PageView),
       });
       await this.page.start();
       this.log.info(`OmniLogic: the pool page is ready at port ${port} of this computer, such as http://homebridge.local:${port}. It only shows your pool and can't change anything.`);
     } catch (err: any) {
+      no(err?.code === 'EADDRINUSE'
+        ? `Something else already uses port ${port}. Choose another in the plugin settings.`
+        : `It could not start (${err?.code ?? err?.name}).`);
+    }
+  }
+
+  /** What the pool page and the status feed show. Both read the same view. */
+  private stateOf(View: typeof PageView): () => PageState {
+    const isNew = !this.pageView;
+    const view = (this.pageView ??= new View(this.pollSeconds * 1000));
+    // Once, or the same reading would count twice toward how fast the water warms.
+    if (isNew && this.latestTelemetry) view.note(this.latestTelemetry, this.topology);
+    const own = () => this.accessories
+      .map((a) => a.context)
+      .filter((c) => this.isOwn(c) && c.mspSystemId === this.mspSystemId && !SENSORS.has(c.kind));
+    return () => view.read({
+      topology: this.topology,
+      snap: this.latestTelemetry,
+      isCurrent: this.isCurrent(this.latestTelemetry?.timestamp),
+      atHome: !!this.latestTelemetry?.fromHome,
+      units: this.config.temperatureUnits === 'C' ? 'C' : 'F',
+      hiddenIds: this.hiddenIds,
+      notFireIds: this.notFireIds,
+      offAt: new Map(
+        own().flatMap((c) => (c.offAt === undefined ? [] : [[c.equipmentId, c.offAt] as const])),
+      ),
+      fireIds: new Set(own().filter((c) => c.fire).map((c) => c.equipmentId)),
+    });
+  }
+
+  /** For a dashboard on the same computer. Off unless the owner turns it on. */
+  private async openFeed(): Promise<void> {
+    if (this.config.statusFeed !== true) return;
+    const port = Number(this.config.statusFeedPort ?? DEFAULT_FEED_PORT);
+    const no = (why: string) => this.realLog.warn(`OmniLogic: the status feed is off. ${why}`);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) return no('Its port must be from 1024 to 65535.');
+    if (this.config.showPoolPage === true && port === Number(this.config.poolPagePort ?? DEFAULT_PAGE_PORT)) {
+      return no('Its port must differ from the pool page\'s.');
+    }
+    try {
+      const [{ StatusFeed }, { PageView }] = await Promise.all([import('./page/feed'), import('./page/view')]);
+      if (this.shuttingDown) return;
+      this.feed = new StatusFeed({ port, log: this.log, state: this.stateOf(PageView) });
+      await this.feed.start();
+      this.log.info(`OmniLogic: status feed: http://127.0.0.1:${port}/state (read-only, this computer only).`);
+    } catch (err: any) {
+      this.feed = null;
       no(err?.code === 'EADDRINUSE'
         ? `Something else already uses port ${port}. Choose another in the plugin settings.`
         : `It could not start (${err?.code ?? err?.name}).`);

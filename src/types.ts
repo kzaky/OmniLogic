@@ -49,6 +49,9 @@ export interface OmniLogicPlatformConfig extends PlatformConfig {
   showPoolPage?: boolean;
   poolPagePasscode?: string;
   poolPagePort?: number;
+  /** The pool's state as JSON for other programs on this computer. */
+  statusFeed?: boolean;
+  statusFeedPort?: number;
   /**
    * Themes to show as switches. They need the controller address. The name is
    * the one the owner chose, so that another theme can't take its place.
