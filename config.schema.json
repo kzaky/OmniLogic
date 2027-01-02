@@ -354,6 +354,20 @@
         "minimum": 1024,
         "maximum": 65535,
         "description": "Only change this if something else uses it. Never forward it on your router or put it behind a tunnel; away from home, use a VPN."
+      },
+      "statusFeed": {
+        "title": "Status Feed",
+        "type": "boolean",
+        "default": false,
+        "description": "For a dashboard or script on the same computer as Homebridge. It gives what the pool page shows as JSON at http://127.0.0.1:8587/state. It only shows, needs no passcode, and can't be opened from another device. Leave it off if nothing uses it."
+      },
+      "statusFeedPort": {
+        "title": "Status Feed Port",
+        "type": "integer",
+        "default": 8587,
+        "minimum": 1024,
+        "maximum": 65535,
+        "description": "Only change this if something else uses it."
       }
     }
   },
@@ -477,6 +491,16 @@
         "showPoolPage",
         "poolPagePasscode",
         "poolPagePort"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Status Feed",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        "statusFeed",
+        "statusFeedPort"
       ]
     }
   ]

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Status feed, off by default.** For a dashboard or script on the same
+  computer as Homebridge: what the pool page shows, as JSON, at
+  `http://127.0.0.1:8587/state`. It only shows, needs no passcode, can't be
+  opened from another device, and asks Hayward for nothing. See
+  [Status feed](docs/status-feed.md). Tested with a simulated controller.
+
 - **The pool page shows the salt level,** beside the chlorinator, as the
   controller averages it. On one real controller it read 3,200 ppm. (#90)
 - **The pool page shows pH and ORP** on pools with a unit that measures them.

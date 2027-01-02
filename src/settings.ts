@@ -17,6 +17,7 @@ export const CONTROLLER = { port: 10444 };
 
 /** Homebridge itself uses 8581. */
 export const DEFAULT_PAGE_PORT = 8588;
+export const DEFAULT_FEED_PORT = 8587;
 
 export const DEFAULT_POLL_SECONDS = 30;
 export const MIN_POLL_SECONDS = 15;

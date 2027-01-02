@@ -150,6 +150,8 @@ under **All settings**, or in `config.json` under the platform `OmniLogicPool`.
 | `showPoolPage` | `false` | A page on your home network that shows your pool. It can't change anything yet |
 | `poolPagePasscode` | none | Needed for the pool page. At least 8 characters, and not your OmniLogic password |
 | `poolPagePort` | `8588` | Where the pool page opens. Never forward it on your router or put it behind a tunnel, because the plugin can't always tell |
+| `statusFeed` | `false` | Give other programs on the Homebridge computer the pool's state as JSON. Read-only. See [Status feed](docs/status-feed.md) |
+| `statusFeedPort` | `8587` | The port for the status feed |
 | `pollIntervalSeconds` | `30` | Seconds between checks, from 15 to 600 |
 | `debug` | `false` | Log an outline of each message to and from Hayward |
 | `printSupportReport` | `false` | Print a report for a bug report in the log, once |
