@@ -24,6 +24,14 @@ The picture shows made-up values from a simulated controller, not a real pool.
   their speed, waterfalls and other relays, and when the plugin will turn
   something off.
 - **The air temperature,** if your controller has a sensor.
+- **The salt level,** in small print beside the chlorinator, as your
+  controller averages it. It stays while the chlorinator is off.
+- **pH and ORP,** in a row of their own, only if your controller has a unit
+  that measures them (Hayward calls it Sense and Dispense). No owner with one
+  has confirmed these two readings yet.
+  [Tell us if they match Hayward's app](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/testing.md).
+
+Salt, pH and ORP are on this page only. Apple Home has no tile for them.
 
 The water behind the number moves, and picks up the color of your light.
 

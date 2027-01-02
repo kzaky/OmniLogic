@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The pool page shows the salt level,** beside the chlorinator, as the
+  controller averages it. On one real controller it read 3,200 ppm. (#90)
+- **The pool page shows pH and ORP** on pools with a unit that measures them.
+  Tested with a simulated controller only. No owner with such a unit has
+  confirmed the readings yet. (#90)
+- Nothing is added to Apple Home, which has no tile for these.
 - **Controller Offline Check, early and off by default.** Hayward keeps
   repeating the last values of a controller it can't reach, so Apple Home showed
   old values as current. With the new setting on, the plugin shows No Response

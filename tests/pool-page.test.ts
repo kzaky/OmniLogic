@@ -8,8 +8,9 @@ import vm from 'node:vm';
 
 import { Passcode, clock, guesserOf } from '../src/page/passcode';
 import { isHomeAddress, isHomeHost } from '../src/page/server';
-import { clearLogs, cloud, launch, logged, logs, platform, poll, storage, use, write, idle, hb } from './harness';
+import { clearLogs, cloud, launch, logged, logs, names, platform, poll, storage, use, write, idle, hb } from './harness';
 import { PageView } from '../src/page/view';
+import { buildTopology, parseXml, statusById } from '../src/xml-utils';
 
 // The whole plugin with a fake cloud, asked over real HTTP on this computer.
 
@@ -398,6 +399,142 @@ describe('what the pool page says', () => {
   });
 });
 
+describe('salt, pH and ORP on the pool page', () => {
+  // The status of a real controller, from the log of 31 December 2026: off for the winter, no sensing unit.
+  const REAL = '<STATUS version="1.0"><Backyard systemId="123456" statusVersion="12" airTemp="62" status="4" state="1" /><BodyOfWater systemId="1" flow="255" waterTemp="-1" /><Filter systemId="2" filterSpeed="0" filterState="0" lastSpeed="100" /><Chlorinator systemId="12" operatingMode="1" Timed-Percent="60" scMode="0" chlrError="0" chlrAlert="2048" avgSaltLevel="3200" instantSaltLevel="0" status="2" enable="0" /><CSAD systemId="0" ph="" orp="" status="0" mode="0" /></STATUS>';
+  const config = (csad = '') => buildTopology(9, parseXml(
+    `<MSPConfig><Backyard><Name>Home</Name><Body-of-water><System-Id>1</System-Id><Name>Pool</Name><Type>BOW_POOL</Type>
+      <Chlorinator><System-Id>12</System-Id><Name>Chlorinator</Name></Chlorinator>${csad}</Body-of-water></Backyard></MSPConfig>`,
+  ));
+  const read = (status: string, topology = config(), isCurrent = true) => {
+    const snap = { timestamp: Date.now(), byId: statusById(parseXml(status)), raw: null };
+    return new PageView().read({
+      topology, snap, isCurrent, atHome: false, units: 'F', hiddenIds: new Set<number>(), notFireIds: new Set<number>(),
+      offAt: new Map<number, number>(), fireIds: new Set<number>(),
+    });
+  };
+  const chlorinator = (attrs: string) => read(`<STATUS><Backyard systemId="9"/><Chlorinator systemId="12" enable="1" ${attrs}/></STATUS>`).items[0];
+  const UNIT = '<CSAD><System-Id>40</System-Id><Name>Acid</Name></CSAD>';
+  const water = (attrs: string, csad = UNIT, id = 40) =>
+    read(`<STATUS><Backyard systemId="9"/><BodyOfWater systemId="1" waterTemp="80" flow="1"/><CSAD systemId="${id}" ${attrs}/></STATUS>`, config(csad)).waters[0];
+
+  it('shows a real controller\'s salt, and not the 0 of a cell that is off', () => {
+    const state = read(REAL);
+    const item = state.items.find((i) => i.kind === 'chlorinator')!;
+    assert.equal(item.saltPpm, 3200);
+    assert.ok(!('saltNowPpm' in item));
+    assert.equal(item.on, false);
+    assert.deepEqual(state.waters, [{ id: 1, name: 'Pool', isSpa: false }]);
+  });
+
+  it('shows what the cell measures now beside the average', () => {
+    assert.deepEqual(
+      (({ saltPpm, saltNowPpm }) => ({ saltPpm, saltNowPpm }))(chlorinator('avgSaltLevel="3200" instantSaltLevel="3150"')),
+      { saltPpm: 3200, saltNowPpm: 3150 },
+    );
+  });
+
+  for (const bad of ['', '-1', '0', 'abc', 'NaN', 'Infinity', '20001', '-3200', '1e9', ' ']) {
+    it(`never takes a salt level of "${bad}" for a reading`, () => {
+      const item = chlorinator(`avgSaltLevel="${bad}" instantSaltLevel="${bad}"`);
+      assert.ok(!('saltPpm' in item) && !('saltNowPpm' in item), JSON.stringify(item));
+      assert.ok(!/null|NaN/.test(JSON.stringify(item)));
+    });
+  }
+
+  it('says nothing about salt when the controller doesn\'t', () => {
+    const item = chlorinator('');
+    assert.ok(!('saltPpm' in item) && !('saltNowPpm' in item));
+  });
+
+  it('has no salt without a chlorinator', () => {
+    const state = read('<STATUS><Backyard systemId="9" avgSaltLevel="3200"/><BodyOfWater systemId="1" avgSaltLevel="3200"/></STATUS>',
+      buildTopology(9, parseXml('<MSPConfig><Backyard><Name>Home</Name><Body-of-water><System-Id>1</System-Id><Name>Pool</Name></Body-of-water></Backyard></MSPConfig>')));
+    assert.ok(!/salt/i.test(JSON.stringify(state)));
+  });
+
+  it('shows pH and ORP of a sensing unit with an ID of its own', () => {
+    const w = water('ph="7.46" orp="652" status="1" mode="1"');
+    assert.equal(w.ph, 7.5);
+    assert.equal(w.orpMv, 652);
+  });
+
+  it('takes nothing from a unit that isn\'t there, which comes as ID 0', () => {
+    // Under 0 is the controller itself. Its numbers must not pass for the water's.
+    const none = read('<STATUS><Backyard systemId="9" ph="7.2" orp="700"/><BodyOfWater systemId="1" waterTemp="80" flow="1"/><CSAD systemId="0" ph="7.4" orp="650"/></STATUS>');
+    assert.deepEqual(none.waters, [{ id: 1, name: 'Pool', isSpa: false, tempF: 80 }]);
+    const listed = water('ph="7.4" orp="650"', '<CSAD><System-Id>0</System-Id></CSAD>', 0);
+    assert.ok(!('ph' in listed) && !('orpMv' in listed));
+    assert.deepEqual(config('<CSAD><System-Id>0</System-Id></CSAD><CSAD><Name>None</Name></CSAD>').bows[0].chemistryIds, []);
+  });
+
+  it('takes no pH or ORP from a unit the controller doesn\'t list for that water', () => {
+    const w = water('ph="7.4" orp="650"', '');
+    assert.ok(!('ph' in w) && !('orpMv' in w));
+  });
+
+  for (const bad of ['', '-1', '0', 'abc', '14.1', '-7', 'NaN']) {
+    it(`never takes a pH of "${bad}" for a reading`, () => {
+      const w = water(`ph="${bad}" orp="650"`);
+      assert.ok(!('ph' in w), JSON.stringify(w));
+      assert.equal(w.orpMv, 650);
+    });
+  }
+
+  for (const bad of ['', '-1', '0', 'abc', '2001', 'NaN']) {
+    it(`never takes an ORP of "${bad}" for a reading`, () => {
+      const w = water(`ph="7.4" orp="${bad}"`);
+      assert.ok(!('orpMv' in w), JSON.stringify(w));
+      assert.equal(w.ph, 7.4);
+    });
+  }
+
+  it('keeps each water\'s own unit apart', () => {
+    const topology = buildTopology(9, parseXml(
+      `<MSPConfig><Backyard><Name>Home</Name>
+        <Body-of-water><System-Id>1</System-Id><Name>Pool</Name><CSAD><System-Id>40</System-Id></CSAD></Body-of-water>
+        <Body-of-water><System-Id>2</System-Id><Name>Spa</Name><Type>BOW_SPA</Type><CSAD><System-Id>41</System-Id></CSAD></Body-of-water>
+      </Backyard></MSPConfig>`));
+    const state = read('<STATUS><Backyard systemId="9"/><CSAD systemId="40" ph="7.4" orp="650"/><CSAD systemId="41" ph="7.8" orp=""/></STATUS>', topology);
+    assert.deepEqual(state.waters.map(({ ph, orpMv }) => [ph, orpMv]), [[7.4, 650], [7.8, undefined]]);
+  });
+
+  it('is on the page and in its data, and adds nothing to Apple Home', async () => {
+    cloud.chlorinatorNode = '<Chlorinator systemId="6" operatingMode="1" enable="1" avgSaltLevel="3200" instantSaltLevel="3100"/>';
+    cloud.msp = cloud.msp.replace('<Relay>', '<CSAD><System-Id>40</System-Id><Name>Acid</Name></CSAD><Relay>');
+    cloud.extraStatus = '<CSAD systemId="40" ph="7.4" orp="650" status="1" mode="1"/>';
+    await open();
+    const answer = await state();
+    assert.equal(item(answer, 'Chlorinator').saltPpm, 3200);
+    assert.equal(item(answer, 'Chlorinator').saltNowPpm, 3100);
+    assert.equal(answer.json.waters[0].ph, 7.4);
+    assert.equal(answer.json.waters[0].orpMv, 650);
+    const tiles = names().sort();
+    cloud.chlorinatorNode = undefined;
+    cloud.extraStatus = '';
+    hb.signalShutdown();
+    cloud.msp = cloud.msp.replace('<CSAD><System-Id>40</System-Id><Name>Acid</Name></CSAD>', '');
+    await open();
+    assert.deepEqual(names().sort(), tiles);
+    const plain = await state();
+    assert.ok(!('saltPpm' in item(plain, 'Chlorinator')));
+    assert.ok(!('ph' in plain.json.waters[0]));
+  });
+
+  it('calls old chemistry old', async () => {
+    cloud.chlorinatorNode = '<Chlorinator systemId="6" enable="1" avgSaltLevel="3200"/>';
+    await open();
+    const cookie = cookieOf(await pair());
+    assert.equal((await state(cookie)).json.status, 'live');
+    cloud.telemetryDown = true;
+    mock.timers.setTime(Date.now() + 121_000);
+    const answer = await state(cookie);
+    assert.equal(answer.json.status, 'old');
+    assert.equal(item(answer, 'Chlorinator').saltPpm, 3200);
+    cloud.chlorinatorNode = undefined;
+  });
+});
+
 describe('when the water will be ready', () => {
   const MIN = 60_000;
   const START = Date.UTC(2027, 5, 1, 18, 0);
@@ -618,6 +755,27 @@ describe('the words on the pool page', () => {
     assert.equal(Words.item({ kind: 'pump', doing: 'paused' }, live()).word, 'Paused');
     const order = Words.itemsOf(live({ items: ['pump', 'fire', 'light', 'heater'].map((kind) => ({ kind, water: 2 })) }), spa);
     assert.deepEqual([...order].map((i: any) => i.kind), ['heater', 'light', 'fire', 'pump']);
+  });
+
+  it('says the salt in small print, also while the chlorinator is off', () => {
+    const c = { kind: 'chlorinator', name: 'Chlorinator', water: 2 };
+    assert.deepEqual({ ...Words.item({ ...c, on: false, saltPpm: 3200 }, live()) }, { word: 'Off', small: 'Salt 3,200 ppm', isOn: false });
+    assert.equal(Words.item({ ...c, on: true, saltPpm: 3200, saltNowPpm: 3100 }, live()).small, 'Salt 3,200 ppm');
+    assert.equal(Words.item({ ...c, on: true, saltNowPpm: 950 }, live()).small, 'Salt now 950 ppm');
+    assert.equal(Words.item({ ...c, on: true, saltPpm: 12500 }, live()).small, 'Salt 12,500 ppm');
+    assert.equal(Words.item({ ...c, on: true }, live()).small, '');
+    assert.equal(Words.item({ ...c, on: undefined, saltPpm: 3200 }, live()).word, 'Not known');
+    assert.equal(Words.item({ ...c, on: true, saltPpm: 3200 }, live({ status: 'old' })).word, 'Was on');
+  });
+
+  it('gives pH and ORP a row of their own, and none without a reading', () => {
+    assert.equal(Words.chemistry(spa, live()), null);
+    assert.equal(Words.chemistry(undefined, live()), null);
+    assert.deepEqual({ ...Words.chemistry({ ...spa, ph: 7.4, orpMv: 650 }, live()) },
+      { name: 'Water chemistry', word: 'pH 7.4', small: 'ORP 650 mV', isOn: false });
+    assert.deepEqual({ ...Words.chemistry({ ...spa, ph: 7 }, live()) }, { name: 'Water chemistry', word: 'pH 7.0', small: '', isOn: false });
+    assert.equal(Words.chemistry({ ...spa, orpMv: 650 }, live()).word, 'ORP 650 mV');
+    assert.equal(Words.chemistry({ ...spa, ph: 7.4 }, live({ status: 'old' })).word, 'Was pH 7.4');
   });
 
   it('has the README\'s logo, and loads nothing from elsewhere', () => {
