@@ -23,7 +23,7 @@ Start with the Homebridge log. In Homebridge, open the plugin's menu and choose
 | `the controller address in your settings can't be used` | Your pool still works through Hayward. [Check the address](home-network.md#if-check-doesnt-work), or remove it |
 | `above the maximum of` | A heater is on and set warmer than your maximum. Someone may have set it at the controller. Turn it down there or in Apple Home |
 | `a check every ... seconds isn't possible` | Choose 15 to 600 seconds |
-| Values that can't be right, such as 62° air on a freezing day, and no line in the log | Your controller is probably offline, and Hayward is repeating its last values. Check whether Hayward's app shows the controller as online, then check its network connection and its date and time at the controller itself. The plugin can't detect this yet (#67) |
+| Values that can't be right, such as 62° air on a freezing day, and no line in the log | Your controller is probably offline, and Hayward is repeating its last values. Check whether Hayward's app shows the controller as online, then check its network connection and its date and time at the controller itself. Turn on **Controller Offline Check** in the plugin settings to show No Response instead. It is early, and off by default (#67) |
 
 ## The log looks fine, but nothing is in Apple Home
 
@@ -82,3 +82,28 @@ Temperature* to a room of its own. Heaters count too, so leave them elsewhere.
 
 Choose it under **Manage Version**. Go back to 1.1.1, not 1.0.4: in 1.0.4,
 heater tiles get stuck, and turning a light off can start a light show.
+
+## Controller Offline Check
+
+This setting is early and off by default: it rests on one controller.
+
+When a controller loses its connection, Hayward keeps answering with the
+controller's last values and a new time. Apple Home and the pool page then show
+old values as current. On one real controller, Hayward marked this with
+`status="4"` on the controller's entry.
+
+With **Controller Offline Check** on:
+
+- Tiles show No Response after about two minutes, and the log says once what to
+  check.
+- Timers and alerts stop trusting the old values, and *Pool Offline* opens.
+- With your controller's address in the settings, the plugin uses your home
+  network until Hayward sees the controller again.
+- Everything comes back by itself.
+
+What isn't known yet is what the same controller reports while it is online. So
+the plugin also watches the values: if they keep changing while the mark is
+there, the controller isn't offline, and the plugin says so once and uses them.
+
+Turn it off if your tiles show No Response while Hayward's app shows your pool
+as online, and [tell us](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/testing.md).

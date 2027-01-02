@@ -157,6 +157,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       !!config.debug,
       tokenStore,
     );
+    cloud.watchOffline = config.offlineCheck === true;
     this.themeTiles = this.openThemes();
     this.network = this.openHomeNetwork(cloud);
     this.api = this.network ?? cloud;

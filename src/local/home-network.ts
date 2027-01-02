@@ -2,7 +2,7 @@
 // Copyright 2026 Khaled Zaky
 
 import { Logger } from 'homebridge';
-import { BreakError, HaywardError, RefusedError, SignInError, UNREADABLE } from '../errors';
+import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError, UNREADABLE } from '../errors';
 import { describeXml, maskSecrets } from '../log-privacy';
 import type { OmniLogicApi, TelemetrySnapshot } from '../omnilogic-api';
 import type { PoolApi } from '../pool-api';
@@ -230,7 +230,9 @@ export class HomeNetwork implements PoolApi {
       if (!isDown) throw err;
       try {
         const snap = await this.controller.check(deadlineIn(HOME_READ_MS));
-        this.goHome('Hayward can\'t be reached');
+        this.goHome(
+          err instanceof ControllerOfflineError ? 'Hayward shows your controller as offline' : 'Hayward can\'t be reached',
+        );
         this.tell();
         return snap;
       } catch {

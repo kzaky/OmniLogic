@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Tested with a simulated controller only. No owner with such a unit has
   confirmed the readings yet. (#90)
 - Nothing is added to Apple Home, which has no tile for these.
+- **Controller Offline Check, early and off by default.** Hayward keeps
+  repeating the last values of a controller it can't reach, so Apple Home showed
+  old values as current. With the new setting on, the plugin shows No Response
+  while Hayward marks the controller as offline and its values stop changing,
+  says once in the log what to check, and recovers by itself. Timers and alerts
+  stop trusting those values, *Pool Offline* opens, and with your controller's
+  address the plugin uses your home network meanwhile. The mark was seen on one
+  real controller, while it was offline. Nothing changes with the setting off. (#67)
 
 ## [1.4.2] - 2027-01-01
 

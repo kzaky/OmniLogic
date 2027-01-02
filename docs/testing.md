@@ -109,6 +109,9 @@ confirmed: we have no log of this controller while it was online. We still need
 one from before and after a controller goes offline, to see that the number
 changes. (#67)
 
+Until then the plugin acts on it only if you turn on
+[Controller Offline Check](troubleshooting.md#controller-offline-check), which is early and off by default.
+
 **The settings page and the pool page** worked on the same account that day:
 **Find my pool** listed the heater, filter pump, chlorinator and water
 temperature, and the [pool page](pool-page.md#what-has-been-tried-on-a-real-pool)

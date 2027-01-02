@@ -18,6 +18,17 @@ export class HaywardError extends Error {
   }
 }
 
+/** Hayward works, but the controller isn't connected to it. */
+export class ControllerOfflineError extends HaywardError {
+  constructor() {
+    super(
+      "Hayward says that your pool controller is offline, so it only has old values. Check the controller's power and network, and whether the OmniLogic app shows it as online.",
+      undefined,
+      'not sent',
+    );
+  }
+}
+
 /** The answer was a clear no, so nothing changed. */
 export class RefusedError extends HaywardError {}
 

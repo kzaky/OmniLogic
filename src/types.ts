@@ -33,6 +33,8 @@ export interface OmniLogicPlatformConfig extends PlatformConfig {
   showSpaReady?: boolean;
   /** A contact sensor that opens when the controller reports a problem. */
   showPoolAlert?: boolean;
+  /** Early: believe Hayward when it marks the controller as offline. */
+  offlineCheck?: boolean;
   /** A contact sensor that opens when no filter pump ran for this many hours. */
   pumpAlertHours?: number;
   /** The same for a heater that stayed switched on. */

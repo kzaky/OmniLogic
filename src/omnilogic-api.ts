@@ -25,6 +25,7 @@ import {
   parseXml,
 } from './xml-utils';
 import {
+  ControllerOfflineError,
   HaywardError,
   SignInError,
   UnreadableError,
@@ -50,6 +51,11 @@ export interface TelemetrySnapshot {
   byId: Map<number, any>;
   raw: any;
 }
+
+/** How Hayward marks a controller that isn't connected to it. Others say 1. */
+const OFFLINE = '4';
+/** A controller that is offline can't change anything, so this proves it isn't. */
+const CHANGES_THAT_PROVE_IT = 3;
 
 /** Hayward can refuse a session inside a normal reply; act on that rarely. */
 const REFUSED_IN_REPLY = /don't have permission|message format is wrong/i;
@@ -78,6 +84,11 @@ export class OmniLogicApi {
   private readonly data: AxiosInstance;
   private readonly session: Session;
   private lastRefusedInReply = -Infinity;
+  /** What Hayward said last while it called the controller offline. */
+  private offline: { said: string; changes: number } | null = null;
+  private offlineMeansNothing = false;
+  /** Off unless the owner turns it on: the mark is known from one controller only. */
+  watchOffline = false;
   private siteId: number | null = null;
   /** The last few outcomes, for the support report. */
   readonly recent: string[] = [];
@@ -172,7 +183,31 @@ export class OmniLogicApi {
     if (byId.size === 0) {
       throw new UnreadableError('Hayward sent a status without any equipment in it.', undefined, outageIn(xml));
     }
+    this.checkOnline(byId);
     return { timestamp: Date.now(), byId, raw: inner };
+  }
+
+  /**
+   * Hayward goes on sending the last status of a controller that is offline,
+   * with a new time. That must not pass for how the pool is now.
+   */
+  private checkOnline(byId: Map<number, any>): void {
+    if (!this.watchOffline || this.offlineMeansNothing) return;
+    const yard = byId.get(0);
+    if (String(yard?.['@_status']) !== OFFLINE) {
+      this.offline = null;
+      return;
+    }
+    // The time moves on by itself.
+    const said = JSON.stringify([...byId.values()].map((node) => ({ ...node, '@_datetime': undefined })));
+    this.offline ??= { said, changes: 0 };
+    if (said !== this.offline.said) this.offline = { said, changes: this.offline.changes + 1 };
+    if (this.offline.changes >= CHANGES_THAT_PROVE_IT) {
+      this.offlineMeansNothing = true;
+      this.log.info('OmniLogic: Hayward marks your controller as offline, but its values keep changing, so the plugin uses them.');
+      return;
+    }
+    throw new ControllerOfflineError();
   }
 
   /** How many alarms Hayward lists for this pool. */

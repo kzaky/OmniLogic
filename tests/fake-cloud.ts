@@ -89,6 +89,8 @@ export class FakeCloud {
   alarmsDown = false;
   alarmsRefused = false;
   backyardState = '1';
+  /** 1 for a controller that is connected, 4 for one that isn't. */
+  backyardStatus = '1';
   airTemp = '77';
   filterState: number | null = null;
   /** More about the filter pump, such as its valve. */
@@ -118,7 +120,7 @@ export class FakeCloud {
   /** Laid out like the reply for a real controller: its ID is the site's. */
   telemetry(): string {
     const s = this.state;
-    return `<STATUS version="1.0"><Backyard systemId="${this.sites[0]}" statusVersion="12" airTemp="${this.airTemp}" status="4" state="${this.backyardState}"/>
+    return `<STATUS version="1.0"><Backyard systemId="${this.sites[0]}" statusVersion="12" airTemp="${this.airTemp}" status="${this.backyardStatus}" state="${this.backyardState}"/>
       <BodyOfWater systemId="1" waterTemp="${s.waterTemp}" flow="1"/>
       <Filter systemId="2" filterState="${this.filterState ?? (s.filterSpeed ? 1 : 0)}" filterSpeed="${s.filterSpeed}" lastSpeed="${s.lastSpeed}" ${this.filterMore}/>
       <VirtualHeater systemId="3" Current-Set-Point="${s.setpoint}" enable="${s.heater}"/>
