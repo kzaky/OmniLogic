@@ -73,10 +73,9 @@ anything else that turns the same equipment on: the controller, a schedule,
 Hayward's app, or a heater that needs the pump. Turning it on in Apple Home always
 ends this. If a schedule was undone, turn the equipment on again yourself.
 
-**When Hayward shows your controller as offline,** it only has old values, so the
-plugin uses your home network until Hayward sees the controller again. If Hayward
-sends something else than your controller without saying that it is offline, the
-plugin doesn't switch. It says once in the log that the two differ.
+**When the controller itself is offline at Hayward,** Hayward can go on sending an old
+status. The plugin doesn't switch then. It says once in the log that the two
+differ.
 
 **A heater** is only turned on at home after the controller shows a temperature
 within your maximum.

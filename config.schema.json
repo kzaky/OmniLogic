@@ -275,7 +275,13 @@
         "title": "Pool Offline Alert",
         "type": "boolean",
         "default": false,
-        "description": "Adds a sensor that opens when the plugin has had no pool status for 15 minutes, or longer if you let it check less often than every 5 minutes. It can't tell when only your controller is offline, because Hayward then repeats its last values."
+        "description": "Adds a sensor that opens when the plugin has had no pool status for 15 minutes, or longer if you let it check less often than every 5 minutes. It can't tell when only your controller is offline, because Hayward then repeats its last values, unless Controller Offline Check is on."
+      },
+      "offlineCheck": {
+        "title": "Controller Offline Check (early)",
+        "type": "boolean",
+        "default": false,
+        "description": "Hayward keeps repeating the last values of a controller it can't reach. With this on, the plugin shows No Response while Hayward marks your controller as offline and its values stop changing. That mark has been seen on one controller so far. Turn it off if your tiles show No Response while Hayward's app shows your pool as online, and tell us."
       },
       "offTimers": {
         "title": "Turn Off After a Set Time",
@@ -385,6 +391,7 @@
         "pumpAlertHours",
         "heaterAlertHours",
         "showOfflineAlert",
+        "offlineCheck",
         {
           "key": "offTimers",
           "type": "array",

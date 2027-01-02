@@ -33,10 +33,40 @@ const isGone = async (what: () => Promise<unknown>) => {
   await assert.rejects(async () => what(), (err: any) => NO_RESPONSE.test(String(err?.hapStatus ?? err)));
 };
 
+describe('without the Controller Offline Check', () => {
+  for (const setting of [undefined, false, 'true', 1, 'yes']) {
+    it(`changes nothing when the setting is ${JSON.stringify(setting)}`, async () => {
+      withClock();
+      use({ offlineCheck: setting, showOfflineAlert: true });
+      await discover();
+      await checks(1);
+      const before = await temp();
+      offline();
+      await checks(40, 5 * MIN);
+      assert.equal(await temp(), before);
+      await heaterOn();
+      assert.equal(logged('your pool controller is offline').length, 0);
+      assert.equal(logged('keep changing').length, 0);
+      assert.equal(await read('Pool Offline', 'ContactSensor', 'ContactSensorState'), 0);
+    });
+  }
+
+  it('reads a real controller\'s offline status as before', async () => {
+    // From the log of 31 December 2026: status 4, nothing changing, Hayward's app showed it offline.
+    cloud.airTemp = '62';
+    offline();
+    use();
+    await discover();
+    await checks(10, 5 * MIN);
+    await temp();
+    assert.equal(logged('offline').length, 0);
+  });
+});
+
 describe('a controller that Hayward shows as offline', () => {
   it('shows No Response, says once what to do, and recovers by itself', async () => {
     withClock();
-    use();
+    use({ offlineCheck: true });
     await discover();
     await checks(1);
     await temp();
@@ -59,11 +89,11 @@ describe('a controller that Hayward shows as offline', () => {
   it('shows no old values after a restart', async () => {
     withClock();
     offline();
-    use();
+    use({ offlineCheck: true });
     await discover();
     await checks(2);
     await isGone(temp);
-    restart();
+    restart({ offlineCheck: true });
     await discover();
     await checks(2);
     await isGone(temp);
@@ -71,7 +101,7 @@ describe('a controller that Hayward shows as offline', () => {
 
   it('keeps every other status, known or not', async () => {
     withClock();
-    use();
+    use({ offlineCheck: true });
     await discover();
     for (const status of ['0', '1', '2', '3', '5', '44', '', 'online']) {
       cloud.backyardStatus = status;
@@ -88,7 +118,7 @@ describe('a controller that Hayward shows as offline', () => {
   it('is believed only while nothing changes', async () => {
     withClock();
     offline();
-    use();
+    use({ offlineCheck: true });
     await discover();
     for (const waterTemp of [85, 86, 87]) {
       cloud.state.waterTemp = waterTemp;
@@ -105,7 +135,7 @@ describe('a controller that Hayward shows as offline', () => {
 
   it('starts counting changes again each time it was online', async () => {
     withClock();
-    use();
+    use({ offlineCheck: true });
     await discover();
     for (let waterTemp = 70; waterTemp < 80; waterTemp++) {
       online();
@@ -120,7 +150,7 @@ describe('a controller that Hayward shows as offline', () => {
 
   it('never ends a timer because of an old "off"', async () => {
     withClock();
-    use({ offTimers: [{ equipmentId: 5, minutes: 30 }] });
+    use({ offlineCheck: true, offTimers: [{ equipmentId: 5, minutes: 30 }] });
     await discover();
     await checks(1);
     await write('Waterfall', 'Switch', 'On', true);
@@ -133,7 +163,7 @@ describe('a controller that Hayward shows as offline', () => {
   });
 
   it('opens Pool Offline', async () => {
-    use({ showOfflineAlert: true });
+    use({ offlineCheck: true, showOfflineAlert: true });
     await launch();
     offline();
     for (let i = 0; i < 6 * 18; i++) {
@@ -162,7 +192,7 @@ describe('with the controller on the home network', () => {
         await idle(40);
       }
     };
-    use({ controllerAddress: '127.0.0.1' });
+    use({ offlineCheck: true, controllerAddress: '127.0.0.1' });
     await launch();
     await pass(2000);
     offline();

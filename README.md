@@ -138,6 +138,7 @@ under **All settings**, or in `config.json` under the platform `OmniLogicPool`.
 | `pumpAlertHours` | none | Add a Pump Stopped sensor that opens when the filter pump hasn't run for this many hours, 1 to 168 |
 | `heaterAlertHours` | none | Add a Heater Left On sensor that opens after this many hours, 1 to 168 |
 | `showOfflineAlert` | `false` | Add the Pool Offline sensor |
+| `offlineCheck` | `false` | Early. Show No Response while Hayward marks your controller as offline. See [Troubleshooting](docs/troubleshooting.md#controller-offline-check) |
 | `offTimers` | `[]` | Turn equipment off after a while, such as `[{"equipmentId": 5, "minutes": 60}]` |
 | `showFireFeatures` | `false` | Show fire pits and similar, off only |
 | `notFireEquipmentIds` | `[]` | Equipment that only sounds like a fire feature |

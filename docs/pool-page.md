@@ -55,10 +55,12 @@ The water behind the number moves, and picks up the color of your light.
 - **It only works at home.** Never forward its port on your router or put it
   behind a tunnel. The plugin can't always tell, and the page is not built for
   the internet.
-- **It may not always notice that Hayward's values are old.** If your controller
-  is offline, Hayward repeats its last values. The plugin ignores them when
-  Hayward marks the controller as offline. Version 1.3.0 and older showed them
-  as current, such as 62° air on a freezing day. (#67)
+- **It can't tell when Hayward's values are old.** If your controller is
+  offline, Hayward repeats its last values and the page shows them as current.
+  We saw this on a real controller: the page showed 62° air on a freezing day.
+  (#67)
+  [Controller Offline Check](troubleshooting.md#controller-offline-check),
+  early and off by default, shows them as old instead.
 
 ## What has been tried on a real pool
 

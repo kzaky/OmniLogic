@@ -50,8 +50,8 @@ anyone gets in.**
   by 5°F. After that it can open again.
 - **It needs moving water.** While the pump is off, the controller can't measure
   the temperature, so nothing changes.
-- **If your controller is offline,** the plugin can't see the temperature, so
-  the alert can be late or missing.
+- **If your controller is offline,** Hayward repeats its last values, so the
+  alert can be late or missing.
 - **No sensor?** Your controller lists no spa with a heater. The log says so.
 
 ## Tell me when something is wrong
@@ -82,8 +82,9 @@ never turn anything on or off.
   less often than every 5 minutes. If your home's internet is down, Apple may not be able to
   notify you until it is back.
 
-**Closed means that nothing was noticed, not that the water is safe.** Not yet
-tried on a real pool.
+**Closed means that nothing was noticed, not that the water is safe.** If only
+your controller is offline, Hayward repeats its last values, so none of these
+can tell. Not yet tried on a real pool.
 
 The last three need version 1.3.0 or newer.
 

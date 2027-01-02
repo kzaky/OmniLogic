@@ -87,6 +87,8 @@ export class OmniLogicApi {
   /** What Hayward said last while it called the controller offline. */
   private offline: { said: string; changes: number } | null = null;
   private offlineMeansNothing = false;
+  /** Off unless the owner turns it on: the mark is known from one controller only. */
+  watchOffline = false;
   private siteId: number | null = null;
   /** The last few outcomes, for the support report. */
   readonly recent: string[] = [];
@@ -190,7 +192,7 @@ export class OmniLogicApi {
    * with a new time. That must not pass for how the pool is now.
    */
   private checkOnline(byId: Map<number, any>): void {
-    if (this.offlineMeansNothing) return;
+    if (!this.watchOffline || this.offlineMeansNothing) return;
     const yard = byId.get(0);
     if (String(yard?.['@_status']) !== OFFLINE) {
       this.offline = null;

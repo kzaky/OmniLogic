@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Controller Offline Check, early and off by default.** Hayward keeps
+  repeating the last values of a controller it can't reach, so Apple Home showed
+  old values as current. With the new setting on, the plugin shows No Response
+  while Hayward marks the controller as offline and its values stop changing,
+  says once in the log what to check, and recovers by itself. Timers and alerts
+  stop trusting those values, *Pool Offline* opens, and with your controller's
+  address the plugin uses your home network meanwhile. The mark was seen on one
+  real controller, while it was offline. Nothing changes with the setting off. (#67)
+
 ## [1.4.2] - 2027-01-01
 
 The plugin works the same as in 1.4.1, so there is nothing to change after you update.
@@ -38,19 +49,12 @@ The plugin works the same as in 1.4.0, so there is nothing to change after you u
   No owner has confirmed the codes yet, so it opens no alert: check Hayward's app,
   and [tell us if they match](https://github.com/kzaky/OmniLogic/blob/main/docs/testing.md).
 
-### Fixed
-
-- **An offline controller shows No Response instead of old values.** Hayward
-  keeps repeating the last status of a controller it can't reach. The plugin now
-  notices, says once in the log what to check, and recovers by itself. Timers
-  and alerts no longer trust those old values, *Pool Offline* opens, and with
-  your controller's address the plugin uses your home network meanwhile. (#67)
-
 ### Documentation
 
 - The pool page and the settings page were tried on a real Hayward account with
   the pool closed. [What was checked](https://github.com/kzaky/OmniLogic/blob/main/docs/pool-page.md#what-has-been-tried-on-a-real-pool)
-- What Hayward sends while a real controller is offline is written down. (#67)
+- The known problem with an offline controller (#67) is confirmed on a real
+  controller, with what Hayward sends meanwhile.
   [What we saw](https://github.com/kzaky/OmniLogic/blob/main/docs/testing.md#what-we-have-seen-on-a-real-controller)
 - Troubleshooting says what to check when values can't be right.
 - The support links in the Homebridge UI, on npm and on GitHub now include Ko-fi
