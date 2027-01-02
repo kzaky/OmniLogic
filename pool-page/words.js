@@ -13,6 +13,7 @@ const Words = (() => {
     const day = isToday || (ahead > 0 && ahead < 12 * 3_600_000) ? {} : { weekday: 'short', month: 'short', day: 'numeric' };
     return date.toLocaleString([], { ...day, hour: 'numeric', minute: '2-digit' });
   };
+  const thousands = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
   const ORDER = ['heater', 'light', 'fire', 'relay', 'pump', 'chlorinator'];
   const DOING = { priming: 'Priming', paused: 'Paused', stopping: 'Stopping', 'kept on': 'Kept on' };
 
@@ -37,6 +38,9 @@ const Words = (() => {
     if (item.on && item.speed) more.push(`${item.speed}%`);
     if (item.on && item.show) more.push(item.show);
     if (item.on && item.targetF) more.push(`set to ${degrees(item.targetF, state.units)}`);
+    // The average holds while the cell is off. What it measures now doesn't.
+    if (item.saltPpm) more.push(`salt ${thousands(item.saltPpm)} ppm`);
+    else if (item.saltNowPpm) more.push(`salt now ${thousands(item.saltNowPpm)} ppm`);
     if (item.on && item.offAt && state.status === 'live') {
       more.push(item.offAt > state.now ? `off at ${time(item.offAt)}` : 'turning off');
     }
@@ -81,6 +85,17 @@ const Words = (() => {
     return heater.heating === false ? `Set to ${target}, not heating now` : `Heat is on, set to ${target}`;
   }
 
+  /** A row for what a sensing unit measures in this water, or null without one. */
+  function chemistry(water, state) {
+    const parts = [
+      water?.ph === undefined ? '' : `pH ${water.ph.toFixed(1)}`,
+      water?.orpMv === undefined ? '' : `ORP ${water.orpMv} mV`,
+    ].filter(Boolean);
+    if (!parts.length) return null;
+    const [word, small = ''] = parts;
+    return { name: 'Water chemistry', word: state.status === 'old' ? `Was ${word}` : word, small, isOn: false };
+  }
+
   /** What the owner has to know first, or null. */
   function note(state, isReachable) {
     const from = state.seenAt ? `These are the last values, from ${time(state.seenAt)}. Things may have changed since.` : '';
@@ -94,5 +109,5 @@ const Words = (() => {
     return null;
   }
 
-  return { degrees, time, itemsOf, item, water, note };
+  return { degrees, time, itemsOf, item, water, note, chemistry };
 })();

@@ -62,6 +62,8 @@ function show(state, reachable = true) {
   fill($('note'), note, () => note ? [make('h2', note[0]), make('p', note[1])] : []);
   const items = Words.itemsOf(state, water);
   const rows = items.map((item) => ({ name: item.name, ...Words.item(item, state) }));
+  const chemistry = Words.chemistry(water, state);
+  if (chemistry) rows.push(chemistry);
   fill($('items'), rows, () => rows.map(({ name, word, small, isOn }) => {
     const row = make('li', make('span', name, ...(small ? [make('small', small)] : [])), make('b', word));
     row.classList.toggle('on', isOn && isCurrent);
