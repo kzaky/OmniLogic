@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { CharacteristicValue, Service } from 'homebridge';
 import { BaseAccessory } from './base-accessory';
 import { OptimisticValue } from './optimistic-value';

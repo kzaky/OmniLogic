@@ -731,7 +731,7 @@ describe('public text', () => {
       const text = readFileSync(page, 'utf8');
       for (const [, a, b] of text.matchAll(/\]\(([^)\s]+)\)|^\[[^\]]+\]: (\S+)$/gm)) {
         const link = a ?? b;
-        const own = link.replace('https://github.com/kzaky/OmniLogic/blob/main/', '/');
+        const own = link.replace('https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/', '/');
         if (/^https?:/.test(own)) continue;
         const [file, anchor] = own.split('#');
         const target = file.startsWith('/') ? file.slice(1) : file ? path.join(path.dirname(page), file) : page;

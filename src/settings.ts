@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 export const PLATFORM_NAME = 'OmniLogicPool';
-export const PLUGIN_NAME = 'homebridge-omnilogic-pool';
+export const PLUGIN_NAME = '@homebridge-plugins/homebridge-omnilogic-pool';
 
 export const OMNILOGIC_DATA_URL =
   'https://www.haywardomnilogic.com/HAAPI/HomeAutomation/API.ashx';

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { COMMAND_TIMEOUT_MS, Deadline, deadlineIn } from '../settings';
 import { isServiced } from '../safety';
 import { RefusedError } from '../errors';

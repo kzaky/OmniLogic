@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 /** How long to trust a successful SET over contradicting telemetry. */
 export const HOLD_MS = 30_000;
 

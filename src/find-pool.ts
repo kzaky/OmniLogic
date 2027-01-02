@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { Logger } from 'homebridge';
 import { HaywardError, SignInError, UnreadableError } from './errors';
 import { colorOf, showsForLight } from './light-shows';

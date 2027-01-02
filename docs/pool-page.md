@@ -5,7 +5,7 @@
 A page on your home network that shows your pool at a glance, on any phone,
 tablet or computer at home.
 
-<p align="center"><img src="https://raw.githubusercontent.com/kzaky/OmniLogic/main/assets/pool-page.jpg" width="620" alt="The pool page in light and dark: the spa at 97 degrees, heating to 102, ready about 7:45 PM, above a list of the heater, light, fire bowls, jets and pump"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-omnilogic-pool/main/assets/pool-page.jpg" width="620" alt="The pool page in light and dark: the spa at 97 degrees, heating to 102, ready about 7:45 PM, above a list of the heater, light, fire bowls, jets and pump"></p>
 
 The picture shows made-up values from a simulated controller, not a real pool.
 
@@ -71,7 +71,7 @@ for winter, in Chrome on a Mac:
   and "The water isn't being measured" while no water was flowing.
 - The page offered nothing to change.
 
-<p align="center"><img src="https://raw.githubusercontent.com/kzaky/OmniLogic/main/assets/pool-page-real.jpg" width="620" alt="The pool page on a real pool, closed for winter: the water isn't being measured, air 62 degrees, and the pool heater, filter pump and chlorinator all off"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-omnilogic-pool/main/assets/pool-page-real.jpg" width="620" alt="The pool page on a real pool, closed for winter: the water isn't being measured, air 62 degrees, and the pool heater, filter pump and chlorinator all off"></p>
 
 This is that page. The controller was offline, so the 62° air is the old value
 Hayward kept repeating, not the weather that day.

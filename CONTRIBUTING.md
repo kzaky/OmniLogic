@@ -14,8 +14,8 @@ Bug reports, equipment reports and pull requests are welcome.
 ## Development
 
 ```bash
-git clone https://github.com/kzaky/OmniLogic.git
-cd OmniLogic
+git clone https://github.com/homebridge-plugins/homebridge-omnilogic-pool.git
+cd homebridge-omnilogic-pool
 npm install
 npm run build      # one-shot compile
 npm run lint
@@ -78,7 +78,7 @@ tries to move it. If npm doesn't allow that, a warning gives the command to run.
 Required setup:
 
 - On npm, a trusted publisher for the package: GitHub Actions, repository
-  `kzaky/OmniLogic`, workflow `publish.yml`, environment `npm-publish`, with
+  `homebridge-plugins/homebridge-omnilogic-pool`, workflow `publish.yml`, environment `npm-publish`, with
   `npm publish` allowed. No npm token is needed.
 - A GitHub Environment named `npm-publish`. Add yourself as a required
   reviewer if you want manual approval on every release.

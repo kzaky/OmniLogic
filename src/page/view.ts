@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { colorOf, showsForLight } from '../light-shows';
 import type { TelemetrySnapshot } from '../omnilogic-api';
 import { fireReason, isServiced } from '../safety';

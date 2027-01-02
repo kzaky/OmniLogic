@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { chlorinatorNews } from './chlorinator-codes';

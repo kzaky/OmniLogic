@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/kzaky/OmniLogic/v1.3.0/assets/logo.svg" width="120" alt="A swimming pool shaped like a switch, with the sun as its knob"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-omnilogic-pool/v1.3.0/assets/logo.svg" width="120" alt="A swimming pool shaped like a switch, with the sun as its knob"></p>
 
 # Hayward OmniLogic Pool for Homebridge
 
@@ -9,18 +9,19 @@ waterfall when guests arrive. If the OmniLogic app works for you, you have what
 you need. You don't have to look up your controller's address. It works
 through Hayward's cloud, so it needs the internet.
 
-[![Certified by Homebridge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2Fhomebridge%2Fplugins%2Flatest%2Fassets%2Fbadges%2Fhomebridge-omnilogic-pool.json)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
-[![npm](https://img.shields.io/npm/v/homebridge-omnilogic-pool?style=flat-square&logo=npm)](https://www.npmjs.com/package/homebridge-omnilogic-pool)
-[![ci](https://img.shields.io/github/actions/workflow/status/kzaky/OmniLogic/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/kzaky/OmniLogic/actions/workflows/ci.yml)
-[![licence](https://img.shields.io/npm/l/homebridge-omnilogic-pool?style=flat-square)](https://github.com/kzaky/OmniLogic/blob/main/LICENSE)
+[![Certified by Homebridge](https://img.shields.io/endpoint?style=flat-square&url=https%3A%2F%2Fraw.githubusercontent.com%2Fhomebridge%2Fplugins%2Flatest%2Fassets%2Fbadges%2F%40homebridge-plugins%2Fhomebridge-omnilogic-pool.json)](https://github.com/homebridge/plugins/wiki/Certified-by-Homebridge)
+[![npm](https://img.shields.io/npm/v/@homebridge-plugins/homebridge-omnilogic-pool?style=flat-square&logo=npm)](https://www.npmjs.com/package/@homebridge-plugins/homebridge-omnilogic-pool)
+[![ci](https://img.shields.io/github/actions/workflow/status/homebridge-plugins/homebridge-omnilogic-pool/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/actions/workflows/ci.yml)
+[![licence](https://img.shields.io/npm/l/@homebridge-plugins/homebridge-omnilogic-pool?style=flat-square)](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/LICENSE)
+[![sponsor](https://img.shields.io/github/sponsors/kzaky?style=flat-square&logo=githubsponsors&label=sponsor)](https://github.com/sponsors/kzaky)
 
-[Siri](https://github.com/kzaky/OmniLogic/blob/main/docs/siri.md) ·
-[Light colors](https://github.com/kzaky/OmniLogic/blob/main/docs/light-colors.md) ·
-[Automations and alerts](https://github.com/kzaky/OmniLogic/blob/main/docs/automations.md) ·
-[Pool page](https://github.com/kzaky/OmniLogic/blob/main/docs/pool-page.md) ·
-[Troubleshooting](https://github.com/kzaky/OmniLogic/blob/main/docs/troubleshooting.md) ·
-[Which plugin suits you?](https://github.com/kzaky/OmniLogic/blob/main/docs/which-plugin.md) ·
-[What's new](https://github.com/kzaky/OmniLogic/blob/main/CHANGELOG.md)
+[Siri](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/siri.md) ·
+[Light colors](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/light-colors.md) ·
+[Automations and alerts](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/automations.md) ·
+[Pool page](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/pool-page.md) ·
+[Troubleshooting](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/troubleshooting.md) ·
+[Which plugin suits you?](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/which-plugin.md) ·
+[What's new](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/CHANGELOG.md)
 
 ## Set it up
 
@@ -39,11 +40,11 @@ You need [Homebridge](https://homebridge.io) 1.8 or newer, or 2, on Node.js
 
 Your equipment is found and added for you.
 
-<p align="center"><img src="https://raw.githubusercontent.com/kzaky/OmniLogic/main/assets/find-my-pool.jpg" width="520" alt="The settings page after pressing Find my pool: Found your pool, and four items that will appear in Apple Home: pool heater, filter pump, chlorinator and pool water temperature"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-omnilogic-pool/main/assets/find-my-pool.jpg" width="520" alt="The settings page after pressing Find my pool: Found your pool, and four items that will appear in Apple Home: pool heater, filter pump, chlorinator and pool water temperature"></p>
 
 <p align="center"><em>The settings page on a real pool, closed for winter.</em></p>
 
-[Nothing appeared?](https://github.com/kzaky/OmniLogic/blob/main/docs/troubleshooting.md)
+[Nothing appeared?](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/troubleshooting.md)
 
 ## What you get
 
@@ -55,12 +56,12 @@ Your equipment is found and added for you.
 | Pool light (ColorLogic, and Pentair or Zodiac if your controller runs it) | Light | On and off, color, brightness on lights that support it, and a switch for each show you pick |
 | Waterfall or other relay | Switch | On and off |
 | Chlorinator | Switch | On and off (not confirmed on a real chlorinator) |
-| Theme, if you choose | Switch | Starts it. Turning it off should turn off everything in it. It can start pumps and heaters. [Needs your controller's address, and not yet tried on a real controller](https://github.com/kzaky/OmniLogic/blob/main/docs/home-network.md#themes) |
+| Theme, if you choose | Switch | Starts it. Turning it off should turn off everything in it. It can start pumps and heaters. [Needs your controller's address, and not yet tried on a real controller](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/home-network.md#themes) |
 | Water temperature | Temperature sensor | See it for the pool and the spa |
 | Air temperature, if you choose | Temperature sensor | See it, if your controller has a sensor |
-| Spa Ready, if you choose | Contact sensor | [Get a notification when the spa is hot](https://github.com/kzaky/OmniLogic/blob/main/docs/automations.md#get-a-notification-when-the-spa-is-hot) |
+| Spa Ready, if you choose | Contact sensor | [Get a notification when the spa is hot](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/automations.md#get-a-notification-when-the-spa-is-hot) |
 | Pool Needs Attention, if you choose | Contact sensor | Get a notification when Hayward lists an alarm, or service mode is left on |
-| Pump Stopped, Heater Left On and Pool Offline, if you choose | Contact sensors | [Get a notification](https://github.com/kzaky/OmniLogic/blob/main/docs/automations.md#tell-me-when-something-is-wrong) when the filter pump hasn't run, a heater stays switched on, or the plugin can't get your pool's status |
+| Pump Stopped, Heater Left On and Pool Offline, if you choose | Contact sensors | [Get a notification](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/automations.md#tell-me-when-something-is-wrong) when the filter pump hasn't run, a heater stays switched on, or the plugin can't get your pool's status |
 
 **Turn things off by themselves:** set a time for any light, pump, heater or
 waterfall under **Turn Off After a Set Time**. It counts from when you turn it on
@@ -71,23 +72,23 @@ picks the closest one your light has, and the color wheel moves to it. "Hey Siri
 set the pool light to blue" gives you Deep Blue Sea on a ColorLogic light. The wheel never starts a
 moving show such as Mardi Gras; pick those under **Light Colors and Shows** to
 get a switch for each.
-[More about light colors](https://github.com/kzaky/OmniLogic/blob/main/docs/light-colors.md)
+[More about light colors](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/light-colors.md)
 
 ## See your pool on one page
 
-<p align="center"><img src="https://raw.githubusercontent.com/kzaky/OmniLogic/v1.3.0/assets/pool-page.jpg" width="560" alt="The pool page in light and dark: the spa at 97 degrees, heating to 102, ready about 7:45 PM, above a list of the heater, light, fire bowls, jets and pump"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/homebridge-plugins/homebridge-omnilogic-pool/v1.3.0/assets/pool-page.jpg" width="560" alt="The pool page in light and dark: the spa at 97 degrees, heating to 102, ready about 7:45 PM, above a list of the heater, light, fire bowls, jets and pump"></p>
 
 Turn on **Pool Page** and open it on any phone or computer at home. It
 shows the water temperature, what is on, and about when the spa will be ready.
 It only shows for now: it can't change anything. The picture uses made-up
 values.
-[More about the pool page](https://github.com/kzaky/OmniLogic/blob/main/docs/pool-page.md)
+[More about the pool page](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/pool-page.md)
 
 ## Know before you rely on it
 
 - **It uses Hayward's cloud, so it needs the internet.** If you add your
   controller's address, it can
-  [use your home network in an outage](https://github.com/kzaky/OmniLogic/blob/main/docs/home-network.md).
+  [use your home network in an outage](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/home-network.md).
   This is optional, and not confirmed on a real controller yet.
 - **When Hayward stops answering, tiles show No Response** after about two
   minutes, the next time Apple Home asks. Some screens can keep showing an
@@ -169,13 +170,22 @@ the plugin starts.
   doesn't recognize. It does list your equipment by name and Equipment ID. Read
   a log before you post it.
 
+## Support this plugin
+
+I maintain this on evenings and weekends. If it's useful to you,
+[sponsoring it](https://github.com/sponsors/kzaky) pays for equipment I don't
+own, so I can reproduce bugs on pools like yours instead of guessing. One-time
+amounts are welcome. Prefer a one-time tip without GitHub?
+[Ko-fi works too](https://ko-fi.com/kzaky).
+
 ## Help and contributing
 
-- [Report a problem or suggest something](https://github.com/kzaky/OmniLogic/issues/new/choose)
-- [Test it on your pool](https://github.com/kzaky/OmniLogic/blob/main/docs/testing.md)
-- [Contribute code](https://github.com/kzaky/OmniLogic/blob/main/CONTRIBUTING.md)
+- [Report a problem or suggest something](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new/choose)
+- [Test it on your pool](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/testing.md)
+- [Contribute code](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/CONTRIBUTING.md)
 
 Unofficial. Not made, endorsed or supported by Hayward Industries, Inc.
 "Hayward" and "OmniLogic" are trademarks of their respective owners. Use it at
-your own risk. [Apache-2.0](https://github.com/kzaky/OmniLogic/blob/main/LICENSE),
+your own risk. [Apache-2.0](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/LICENSE)
+([notice](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/NOTICE)),
 including the logo

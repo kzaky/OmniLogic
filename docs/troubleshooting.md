@@ -40,7 +40,7 @@ themselves.
 The plugin hasn't heard from your controller for about two minutes. It recovers
 by itself when Hayward does. If Hayward's app works and the tiles don't recover
 in ten minutes, please
-[report it](https://github.com/kzaky/OmniLogic/issues/new/choose).
+[report it](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new/choose).
 
 A **theme** shows No Response when the plugin can't reach the controller on your
 home network, or has another theme in its place, even if everything else works. See

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import type { Logger, PlatformAccessory } from 'homebridge';
 import type { BaseAccessory } from './accessories/base-accessory';
 import { ThemeAccessory } from './accessories/theme-accessory';

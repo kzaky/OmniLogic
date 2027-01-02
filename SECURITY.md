@@ -1,7 +1,7 @@
 # Security
 
 **Please report a security problem privately,** not in a public issue: use
-[Report a vulnerability](https://github.com/kzaky/OmniLogic/security/advisories/new).
+[Report a vulnerability](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/security/advisories/new).
 Say what you found, the plugin version, and how to see it happen. Leave out real
 passwords and tokens.
 

@@ -1,0 +1,28 @@
+homebridge-omnilogic-pool
+Copyright 2026 Khaled Zaky
+
+This product includes software developed by Khaled Zaky
+(https://github.com/kzaky). It was first published in May 2026 as
+homebridge-omnilogic-pool and is now maintained in the Homebridge plugins
+organisation as @homebridge-plugins/homebridge-omnilogic-pool
+(https://github.com/homebridge-plugins/homebridge-omnilogic-pool).
+
+Acknowledgements
+
+The local protocol code in src/local was written from three open-source
+readings of the controller's undocumented protocol:
+
+- python-omnilogic-local (Apache-2.0)
+  https://github.com/cryptk/python-omnilogic-local
+- @rygine/omnilogic-local-sdk (MIT)
+  https://www.npmjs.com/package/@rygine/omnilogic-local-sdk
+- homebridge-omnilogic (MIT)
+  https://www.npmjs.com/package/homebridge-omnilogic
+
+Bundled third-party files
+
+- pool-page/inter.woff2: the Inter typeface, under the SIL Open Font
+  License 1.1. See pool-page/inter-LICENSE.txt.
+
+Unofficial. Not made, endorsed or supported by Hayward Industries, Inc.
+"Hayward" and "OmniLogic" are trademarks of their respective owners.

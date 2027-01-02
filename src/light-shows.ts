@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 /**
  * Light shows by light model. The number sent to the controller means a
  * different show on each model (5 is Emerald on a UCL but Cloud White on a

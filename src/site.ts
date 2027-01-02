@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { createHash } from 'node:crypto';
 import { AccessoryContext } from './types';
 

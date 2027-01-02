@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { HaywardError } from './errors';
 import type { OmniLogicApi } from './omnilogic-api';
 import type { Deadline } from './settings';

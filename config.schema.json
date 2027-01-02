@@ -4,7 +4,7 @@
   "singular": true,
   "customUi": true,
   "headerDisplay": "Sign in with the email and password you use in the OmniLogic app. Nothing else is needed. This is an unofficial plugin, not made or endorsed by Hayward.",
-  "footerDisplay": "For help, file an issue at https://github.com/kzaky/OmniLogic/issues.",
+  "footerDisplay": "For help, file an issue at https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues.",
   "schema": {
     "type": "object",
     "required": [

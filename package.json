@@ -1,22 +1,26 @@
 {
-  "name": "homebridge-omnilogic-pool",
+  "name": "@homebridge-plugins/homebridge-omnilogic-pool",
   "displayName": "Hayward OmniLogic Pool",
-  "version": "1.3.0",
+  "version": "1.4.2",
   "description": "Hayward OmniLogic pool and spa in Apple Home. Sign in with your OmniLogic email; no controller IP address needed.",
   "license": "Apache-2.0",
   "author": "kzaky",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kzaky/OmniLogic.git"
+    "url": "git+https://github.com/homebridge-plugins/homebridge-omnilogic-pool.git"
   },
   "bugs": {
-    "url": "https://github.com/kzaky/OmniLogic/issues"
+    "url": "https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues"
   },
-  "homepage": "https://github.com/kzaky/OmniLogic#readme",
+  "homepage": "https://github.com/homebridge-plugins/homebridge-omnilogic-pool#readme",
   "funding": [
     {
       "type": "github",
       "url": "https://github.com/sponsors/kzaky"
+    },
+    {
+      "type": "kofi",
+      "url": "https://ko-fi.com/kzaky"
     }
   ],
   "keywords": [
@@ -40,6 +44,9 @@
     "category-lighting",
     "category-other"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "dist/index.js",
   "engines": {
     "node": "^20.10.0 || ^22 || ^24 || ^26",
@@ -76,7 +83,8 @@
     "homebridge-ui",
     "pool-page",
     "config.schema.json",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "NOTICE"
   ],
   "overrides": {
     "semver@^7": "^7.8.6",

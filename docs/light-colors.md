@@ -50,7 +50,7 @@ step.
 ## No color wheel?
 
 The plugin doesn't know your light's model, so it can only turn it on and off.
-Please [send us](https://github.com/kzaky/OmniLogic/issues/new/choose) the line
+Please [send us](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new/choose) the line
 about it from the log, so its colors can be added.
 
 Tried this on a real light?

@@ -3,7 +3,7 @@
 Four Homebridge plugins support Hayward OmniLogic. This compares what each says
 in its published package, checked on 30 December 2026. We haven't tested the
 others. Spotted a mistake?
-[Tell us](https://github.com/kzaky/OmniLogic/issues/new/choose) and we'll fix it.
+[Tell us](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new/choose) and we'll fix it.
 
 The big difference is the route. This plugin uses **Hayward's cloud**, like the
 OmniLogic app does. If you give it your controller's address, it can also use

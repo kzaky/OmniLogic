@@ -78,7 +78,7 @@ describe("Homebridge's certification checks", () => {
     assert.ok(existsSync(path.join(root, 'LICENSE')));
     assert.match(pkg.homepage, /^https:\/\//);
     assert.match(pkg.bugs.url, /^https:\/\//);
-    assert.match(pkg.repository.url, /github\.com\/kzaky\/OmniLogic(\.git)?$/);
+    assert.match(pkg.repository.url, /github\.com\/homebridge-plugins\/homebridge-omnilogic-pool(\.git)?$/);
     assert.equal(pkg.repository.directory, undefined);
   });
 

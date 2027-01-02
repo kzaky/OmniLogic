@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import dgram from 'node:dgram';
 import dns from 'node:dns';
 import net from 'node:net';

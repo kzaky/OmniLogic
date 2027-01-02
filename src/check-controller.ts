@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { HaywardError, UNREADABLE } from './errors';
 import type { Theme } from './local/themes';
 import { ADDRESS_HINT, isAddress, readAddress } from './pool-api';

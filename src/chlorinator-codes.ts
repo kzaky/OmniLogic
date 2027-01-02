@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 /**
  * What a chlorinator's numbers seem to mean. Two open-source projects that talk
  * to the controller read these bits the same way, but no owner has confirmed

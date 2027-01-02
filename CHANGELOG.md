@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.2] - 2027-01-01
+
+The plugin works the same as in 1.4.1, so there is nothing to change after you update.
+
+### Changed
+
+- The package now carries the full text of the Apache-2.0 licence. Before, the `LICENSE` file held a short notice and a link to it.
+- New `NOTICE` file with the copyright, where the plugin came from, the three open-source projects the local protocol code was written from, and the licence of the bundled Inter typeface. Anyone who redistributes the plugin has to keep it.
+- Source files carry a licence line.
+
+## [1.4.1] - 2027-01-01
+
+The plugin works the same as in 1.4.0, so there is nothing to change after you update.
+
+### Changed
+
+- The plugin is now called `@homebridge-plugins/homebridge-omnilogic-pool`, and is co-maintained with Homebridge.
+  I still maintain it. This is the first release from its new repository,
+  [homebridge-plugins/homebridge-omnilogic-pool](https://github.com/homebridge-plugins/homebridge-omnilogic-pool).
+- If you are on `homebridge-omnilogic-pool` 1.4.0, the Homebridge UI offers the switch to the new name.
+  On an older version, update to 1.4.0 first.
+
+## [1.4.0] - 2027-01-01
+
 ### New
 
 - **The log and the support report say what your chlorinator seems to report**,
@@ -29,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What Hayward sends while a real controller is offline is written down. (#67)
   [What we saw](https://github.com/kzaky/OmniLogic/blob/main/docs/testing.md#what-we-have-seen-on-a-real-controller)
 - Troubleshooting says what to check when values can't be right.
+- The support links in the Homebridge UI, on npm and on GitHub now include Ko-fi
+  for one-time tips, next to GitHub Sponsors.
 
 ### Security
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { randomBytes, scryptSync } from 'node:crypto';
 import { Logger } from 'homebridge';

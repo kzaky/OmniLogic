@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import type { TelemetrySnapshot } from '../omnilogic-api';
 import { UNREADABLE } from '../errors';
 import { F_MAX, F_MIN, fireReason } from '../safety';

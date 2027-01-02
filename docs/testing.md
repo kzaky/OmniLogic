@@ -27,7 +27,7 @@ call confirmed. **One result is useful. Stop whenever you like.**
    change it back.
 
 Then send an
-[equipment report](https://github.com/kzaky/OmniLogic/issues/new?template=equipment_report.yml).
+[equipment report](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new?template=equipment_report.yml).
 
 ## What we most need to see
 
@@ -87,7 +87,7 @@ heaters, so stand next to the equipment, with water flowing and nobody in it.
 4. Turn it on, and off again right away. Is the light off within two minutes?
 
 Tell us what happened in an
-[equipment report](https://github.com/kzaky/OmniLogic/issues/new?template=equipment_report.yml),
+[equipment report](https://github.com/homebridge-plugins/homebridge-omnilogic-pool/issues/new?template=equipment_report.yml),
 also if all of it worked. Only then try a theme with a pump or a heater.
 
 ## What we have seen on a real controller

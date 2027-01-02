@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 import { Logger } from 'homebridge';
 import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError, UNREADABLE } from '../errors';
 import { describeXml, maskSecrets } from '../log-privacy';

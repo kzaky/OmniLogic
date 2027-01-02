@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Troubleshooting
-    url: https://github.com/kzaky/OmniLogic/blob/main/docs/troubleshooting.md
+    url: https://github.com/homebridge-plugins/homebridge-omnilogic-pool/blob/main/docs/troubleshooting.md
     about: Common problems and their fixes.
   - name: Report a security problem privately
-    url: https://github.com/kzaky/OmniLogic/security/advisories/new
+    url: https://github.com/homebridge-plugins/homebridge-omnilogic-pool/security/advisories/new
     about: Leaked passwords, tokens or anything that could harm other owners. Please don't open a public issue.

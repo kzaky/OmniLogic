@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 /** A failure that may say how long to wait before asking Hayward again. */
 export class HaywardError extends Error {
   constructor(

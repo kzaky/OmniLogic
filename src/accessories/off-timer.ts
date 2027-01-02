@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 /** Checked this often, whether or not the pool status can be read. */
 export const OFF_TIMER_CHECK_MS = 15_000;
 /** Waits between tries, counted in checks so a clock change can't stretch them. */

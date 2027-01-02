@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Khaled Zaky
+
 const LEVELS = ['filterSpeed', 'speed', 'pumpState', 'valveActuatorState'];
 
 export function isEquipmentOn(node: any): boolean {
