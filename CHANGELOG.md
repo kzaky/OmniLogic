@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2027-01-02
+
 ### Added
 
 - **View-only mode.** Turn off Allow Changes and the plugin shows your pool and
