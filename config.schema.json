@@ -283,6 +283,18 @@
         "default": false,
         "description": "Hayward keeps repeating the last values of a controller it can't reach. With this on, the plugin shows No Response while Hayward marks your controller as offline and its values stop changing. That mark has been seen on one controller so far. Turn it off if your tiles show No Response while Hayward's app shows your pool as online, and tell us."
       },
+      "allowChanges": {
+        "title": "Allow Changes",
+        "type": "boolean",
+        "default": true,
+        "description": "Turn this off to make the plugin view-only. It still shows your pool in Apple Home, and it sends no commands at all: a tile you tap goes back to what the pool really does. Timers that turn things off don't run either."
+      },
+      "poolClosed": {
+        "title": "Pool Closed for the Season",
+        "type": "boolean",
+        "default": false,
+        "description": "While this is on, the plugin only turns things off. It refuses to turn anything on, to start a theme, and to change the heater's temperature, so a stray tap or automation can't start a pump on a winterized pool. Turn it off when you open the pool."
+      },
       "offTimers": {
         "title": "Turn Off After a Set Time",
         "type": "array",
@@ -406,6 +418,8 @@
         "heaterAlertHours",
         "showOfflineAlert",
         "offlineCheck",
+        "allowChanges",
+        "poolClosed",
         {
           "key": "offTimers",
           "type": "array",

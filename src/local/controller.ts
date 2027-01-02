@@ -3,6 +3,7 @@
 
 import { COMMAND_TIMEOUT_MS, Deadline, deadlineIn } from '../settings';
 import { isServiced } from '../safety';
+import { checkAllowed, type Changes } from '../changes';
 import { RefusedError } from '../errors';
 import {
   BackyardTopology,
@@ -204,8 +205,12 @@ export class LocalController {
     return this.verified !== null && age >= 0 && age < ms;
   }
 
+  /** What the owner lets the plugin send. */
+  changes: Changes = 'all';
+
   /** Everything that has to be true before a command may be sent. */
   private async prepare(deadline: Deadline, isOff: boolean): Promise<string> {
+    checkAllowed(this.changes, isOff);
     if (!this.isKnown(FRESH_MS)) {
       const mayGoOn = isOff && this.isKnown(OFF_FRESH_MS);
       const until = mayGoOn ? Math.min(deadline.at, Date.now() + OFF_ASK_MS) : deadline.at;
@@ -233,6 +238,7 @@ export class LocalController {
   private async command(
     type: number, name: string, parameters: LocalParameter[], deadline: Deadline, isOff: boolean, ip?: string,
   ): Promise<void> {
+    checkAllowed(this.changes, isOff);
     ip ??= await this.prepare(deadline, isOff);
     try {
       await this.link.command(type, buildXml(name, parameters), deadline, isOff, ip);
@@ -247,6 +253,7 @@ export class LocalController {
    * back before the heater is turned on.
    */
   async setHeaterEnable(bowId: number, heaterId: number, enabled: boolean, deadline: Deadline, maxF?: number): Promise<void> {
+    checkAllowed(this.changes, !enabled);
     if (enabled && maxF !== undefined) await this.waitForSetpoint(heaterId, maxF, deadline);
     await this.command(Type.setHeaterEnabled, 'SetHeaterEnable', [
       { name: 'poolId', dataType: 'int', value: bowId },
@@ -320,6 +327,7 @@ export class LocalController {
    * says that the checksum also covers themes, so "on" always reads them again.
    */
   async runTheme(themeId: number, on: boolean, deadline: Deadline, allow: () => void): Promise<void> {
+    checkAllowed(this.changes, !on);
     if (on) {
       this.describedSince = Date.now();
       await this.checkFor(deadline, this.describedSince);

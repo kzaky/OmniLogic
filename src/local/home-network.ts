@@ -2,6 +2,7 @@
 // Copyright 2026 Khaled Zaky
 
 import { Logger } from 'homebridge';
+import type { Changes } from '../changes';
 import { BreakError, ControllerOfflineError, HaywardError, RefusedError, SignInError, UNREADABLE } from '../errors';
 import { describeXml, maskSecrets } from '../log-privacy';
 import type { OmniLogicApi, TelemetrySnapshot } from '../omnilogic-api';
@@ -997,6 +998,11 @@ export class HomeNetwork implements PoolApi {
         return isLate ? 'on' : toState(/^[01]$/.test(state) ? state === '1' : undefined);
       },
     };
+  }
+
+  /** What the owner lets the plugin send over the home network. */
+  limitChanges(changes: Changes): void {
+    this.controller.changes = changes;
   }
 
   private offAtHome({ kind, id, bowId }: KnownPart): Send {

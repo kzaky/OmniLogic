@@ -35,6 +35,10 @@ export interface OmniLogicPlatformConfig extends PlatformConfig {
   showPoolAlert?: boolean;
   /** Early: believe Hayward when it marks the controller as offline. */
   offlineCheck?: boolean;
+  /** False makes the plugin view-only: it sends no commands. */
+  allowChanges?: boolean;
+  /** The pool is closed for the season: the plugin only turns things off. */
+  poolClosed?: boolean;
   /** A contact sensor that opens when no filter pump ran for this many hours. */
   pumpAlertHours?: number;
   /** The same for a heater that stayed switched on. */
